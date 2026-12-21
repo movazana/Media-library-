@@ -3,12 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f766e" />
+  <meta id="themeColorMeta" name="theme-color" content="#0b1120" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="הספרייה שלי" />
-  <title>ספריית המלצות | סדרות, ספרים וסרטים</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="manifest" href="./manifest.json" />
+  <title>הספרייה שלי</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>
     tailwind.config = {
@@ -25,84 +28,111 @@
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
     html { scroll-behavior: smooth; }
-    body { font-family: 'Heebo', 'Inter', system-ui, -apple-system, sans-serif; }
+    body {
+      font-family: 'Heebo', 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .glass {
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
     }
     .card-enter {
       animation: fadeUp 0.22s ease-out both;
     }
     @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(6px); }
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .sheet-enter {
+      animation: sheetUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes sheetUp {
+      from { opacity: 0; transform: translateY(28px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .line-clamp-3 {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.55); }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.28); border-radius: 9999px; }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 pb-24 md:pb-10">
+<body class="bg-slate-50 text-slate-900 dark:bg-[#0b1120] dark:text-slate-100 min-h-screen transition-colors duration-200 pb-24 md:pb-10">
 
-  <!-- Sticky Top Header -->
-  <header class="sticky top-0 z-30 glass bg-white/85 dark:bg-slate-950/85 border-b border-slate-200/80 dark:border-slate-800/80">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
-      <!-- Brand & Sync Status -->
-      <div class="flex items-center gap-2.5 min-w-0">
-        <button id="brandHomeBtn" type="button" class="flex items-center gap-2.5 text-right shrink-0 focus:outline-none">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-600 to-slate-800 flex items-center justify-center shadow-sm text-white shrink-0">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="2" y="4" width="20" height="14" rx="2.5"></rect>
-              <polygon points="10 8.5 15.5 11 10 13.5 10 8.5" fill="currentColor"></polygon>
-              <line x1="7" y1="21" x2="17" y2="21"></line>
-            </svg>
-          </div>
-          <div class="min-w-0">
-            <h1 class="text-sm sm:text-base font-extrabold tracking-tight leading-tight truncate">ספריית ההמלצות</h1>
-            <div class="flex items-center gap-1.5">
-              <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-              <span id="syncLabel" class="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">תמונת מצב מהגיליון</span>
-            </div>
-          </div>
-        </button>
-      </div>
+  <!-- Ultra-Slim Single-Row Header -->
+  <header class="sticky top-0 z-30 glass bg-white/85 dark:bg-[#0b1120]/85 border-b border-slate-200/70 dark:border-white/[0.06]">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2">
+      <!-- Brand -->
+      <button id="brandHomeBtn" type="button" class="flex items-center gap-2 text-right shrink-0 focus:outline-none">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-teal-500 to-slate-800 flex items-center justify-center shadow-sm text-white shrink-0">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="14" rx="2.5"></rect>
+            <polygon points="10 8.5 15.5 11 10 13.5 10 8.5" fill="currentColor"></polygon>
+          </svg>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="text-sm sm:text-base font-extrabold tracking-tight">הספרייה</span>
+          <span id="syncDot" title="סטטוס סנכרון" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="syncLabel" class="sr-only">סנאפשוט</span>
+        </div>
+      </button>
 
-      <!-- Desktop Tabs -->
-      <nav class="hidden md:flex items-center gap-1 bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-800" aria-label="ניווט ראשי">
-        <button data-tab="dashboard" class="nav-tab px-2.5 py-1.5 rounded-lg text-sm font-semibold transition-all whitespace-nowrap">לוח בקרה</button>
-        <button data-tab="series" class="nav-tab px-2.5 py-1.5 rounded-lg text-sm font-semibold transition-all whitespace-nowrap">סדרות</button>
-        <button data-tab="books" class="nav-tab px-2.5 py-1.5 rounded-lg text-sm font-semibold transition-all whitespace-nowrap">ספרים</button>
-        <button data-tab="movies" class="nav-tab px-2.5 py-1.5 rounded-lg text-sm font-semibold transition-all whitespace-nowrap">סרטים</button>
-        <button data-tab="completed" class="nav-tab px-2.5 py-1.5 rounded-lg text-sm font-semibold transition-all whitespace-nowrap">
-          נצפו / נקראו <span id="completedBadgeDesktop" class="mr-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">0</span>
+      <!-- Desktop Slim Navigation -->
+      <nav class="hidden md:flex items-center gap-1 bg-slate-100/90 dark:bg-white/[0.05] p-1 rounded-full border border-slate-200/70 dark:border-white/[0.06]" aria-label="ניווט ראשי">
+        <button data-tab="dashboard" class="nav-tab px-3 py-1 rounded-full text-xs font-bold transition-all whitespace-nowrap">ראשי</button>
+        <button data-tab="series" class="nav-tab px-3 py-1 rounded-full text-xs font-bold transition-all whitespace-nowrap">סדרות</button>
+        <button data-tab="books" class="nav-tab px-3 py-1 rounded-full text-xs font-bold transition-all whitespace-nowrap">ספרים</button>
+        <button data-tab="movies" class="nav-tab px-3 py-1 rounded-full text-xs font-bold transition-all whitespace-nowrap">סרטים</button>
+        <button data-tab="completed" class="nav-tab px-3 py-1 rounded-full text-xs font-bold transition-all whitespace-nowrap">
+          הושלמו <span id="completedBadgeDesktop" class="mr-1 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">0</span>
         </button>
-        <button data-tab="profile" class="nav-tab px-2.5 py-1.5 rounded-lg text-sm font-semibold transition-all whitespace-nowrap">פרופיל טעם</button>
+        <button data-tab="profile" class="nav-tab px-3 py-1 rounded-full text-xs font-bold transition-all whitespace-nowrap">פרופיל</button>
       </nav>
 
-      <!-- Action Buttons -->
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <!-- Compact Icon Actions -->
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <button id="toggleSearchBtn" type="button" title="חיפוש ומיון"
+          class="p-2 rounded-full text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-white/10 transition active:scale-95">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </button>
+
         <button id="openPickerBtn" type="button" title="מה לראות או לקרוא עכשיו?"
-          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95">
-          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          class="p-2 rounded-full bg-teal-600 hover:bg-teal-500 text-white shadow-sm transition active:scale-95">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/>
           </svg>
-          <span class="hidden sm:inline">מה עכשיו?</span>
         </button>
 
         <button id="openAddBtn" type="button" title="הוספת כותר חדש"
-          class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:opacity-90 text-xs sm:text-sm font-semibold transition active:scale-95">
-          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+          class="p-2 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-950 hover:opacity-90 transition active:scale-95">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
             <line x1="12" y1="5" x2="12" y2="19"></line>
             <line x1="5" y1="12" x2="19" y2="12"></line>
           </svg>
-          <span class="hidden lg:inline">הוספה</span>
         </button>
 
-        <button id="themeToggleBtn" type="button" title="החלף מצב תצוגה כהה/בהיר"
-          class="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+        <button id="refreshBtn" type="button" title="רענן מהגיליון"
+          class="p-2 rounded-full text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-white/10 transition active:scale-95">
+          <svg id="refreshIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+            <polyline points="21 3 21 9 15 9"></polyline>
+          </svg>
+        </button>
+
+        <button id="themeToggleBtn" type="button" title="מצב תצוגה כהה/בהיר"
+          class="hidden sm:inline-flex p-2 rounded-full text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-white/10 transition">
           <svg class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
             <circle cx="12" cy="12" r="4"></circle>
             <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
@@ -112,16 +142,8 @@
           </svg>
         </button>
 
-        <button id="refreshBtn" type="button" title="רענן נתונים מהגיליון"
-          class="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-          <svg id="refreshIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
-            <polyline points="21 3 21 9 15 9"></polyline>
-          </svg>
-        </button>
-
-        <button id="openSettingsBtn" type="button" title="הגדרות חיבור לגיליון ו-TMDB"
-          class="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+        <button id="openSettingsBtn" type="button" title="הגדרות"
+          class="p-2 rounded-full text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-white/10 transition active:scale-95">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"></circle>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
@@ -129,92 +151,111 @@
         </button>
       </div>
     </div>
+
+    <!-- Collapsible Slim Search + Sort Drawer -->
+    <div id="searchBarWrap" class="hidden border-t border-slate-200/70 dark:border-white/[0.06] bg-white/95 dark:bg-[#0b1120]/95">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center gap-2">
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="globalSearchInput" type="search" placeholder="חיפוש מהיר..."
+            class="w-full rounded-full border border-slate-200 dark:border-white/10 bg-slate-100/80 dark:bg-white/[0.06] pr-9 pl-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+        <select id="globalSortSelect" class="rounded-full border border-slate-200 dark:border-white/10 bg-slate-100/80 dark:bg-white/[0.06] px-3 py-1.5 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-teal-500 shrink-0">
+          <option value="match_desc">התאמה ↓</option>
+          <option value="rating_desc">הדירוג שלי ↓</option>
+          <option value="ext_desc">ציון חיצוני ↓</option>
+          <option value="title_asc">שם A–Z</option>
+        </select>
+      </div>
+    </div>
   </header>
 
   <!-- Main Content -->
-  <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-5 space-y-6">
-    <!-- Connection Notice Banner (shown in snapshot/demo mode) -->
-    <div id="demoBanner" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm">
-      <div class="flex items-start sm:items-center gap-2.5">
-        <span class="mt-0.5 sm:mt-0 inline-flex w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
-        <p class="text-slate-700 dark:text-amber-100/90 leading-snug">
-          מוצג <strong>סנאפשוט אמיתי</strong> של הגיליון שלך. חבר את כתובת ה-Web App של Apps Script בהגדרות כדי לשמור שינויים, לסנכרן כיול ולשלוף פוסטרים מ-TMDB.
-        </p>
-      </div>
-      <button id="bannerSettingsBtn" type="button" class="self-start sm:self-center shrink-0 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition">
-        חיבור לגיליון
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-3 sm:pt-5 space-y-4">
+    <!-- Subtle Connection Notice Banner (only in snapshot mode) -->
+    <div id="demoBanner" class="flex items-center justify-between gap-2 rounded-2xl border border-amber-500/25 bg-amber-500/10 px-3.5 py-2 text-xs">
+      <p class="text-slate-700 dark:text-amber-100/90 truncate">
+        סנאפשוט מקומי — חבר את כתובת ה-Apps Script בהגדרות לסנכרון חי
+      </p>
+      <button id="bannerSettingsBtn" type="button" class="shrink-0 px-2.5 py-1 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] transition">
+        חבר
       </button>
     </div>
 
-    <!-- Active View Container -->
     <section id="viewContainer"></section>
   </main>
 
-  <!-- Mobile Bottom Navigation (6 compact tabs) -->
-  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 glass bg-white/90 dark:bg-slate-950/90 border-t border-slate-200 dark:border-slate-800 px-1 pb-[env(safe-area-inset-bottom)]">
-    <div class="grid grid-cols-6 gap-0.5 py-1.5">
-      <button data-tab="dashboard" class="mobile-tab flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-[10px] font-semibold transition">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+  <!-- Sleek Minimalist Mobile Bottom Navigation -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 glass bg-white/90 dark:bg-[#0b1120]/90 border-t border-slate-200/80 dark:border-white/[0.07] px-1 pb-[env(safe-area-inset-bottom)]">
+    <div class="grid grid-cols-6 gap-0.5 h-16 items-center">
+      <button data-tab="dashboard" class="mobile-tab flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-[10px] font-bold transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
         <span>ראשי</span>
       </button>
-      <button data-tab="series" class="mobile-tab flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-[10px] font-semibold transition">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/></svg>
+      <button data-tab="series" class="mobile-tab flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-[10px] font-bold transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="2.5"/><line x1="8" y1="21" x2="16" y2="21"/></svg>
         <span>סדרות</span>
       </button>
-      <button data-tab="books" class="mobile-tab flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-[10px] font-semibold transition">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <button data-tab="books" class="mobile-tab flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-[10px] font-bold transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
         <span>ספרים</span>
       </button>
-      <button data-tab="movies" class="mobile-tab flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-[10px] font-semibold transition">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="7" y1="4" x2="7" y2="20"/><line x1="17" y1="4" x2="17" y2="20"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
+      <button data-tab="movies" class="mobile-tab flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-[10px] font-bold transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2.5"/><line x1="7" y1="4" x2="7" y2="20"/><line x1="17" y1="4" x2="17" y2="20"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
         <span>סרטים</span>
       </button>
-      <button data-tab="completed" class="mobile-tab flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-[10px] font-semibold transition">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+      <button data-tab="completed" class="mobile-tab flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-[10px] font-bold transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
         <span>הושלמו</span>
       </button>
-      <button data-tab="profile" class="mobile-tab flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-[10px] font-semibold transition">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      <button data-tab="profile" class="mobile-tab flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-[10px] font-bold transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
         <span>פרופיל</span>
       </button>
     </div>
   </nav>
 
   <!-- Toast Container -->
-  <div id="toastContainer" class="fixed bottom-20 md:bottom-6 left-4 right-4 sm:left-6 sm:right-auto z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+  <div id="toastContainer" class="fixed bottom-20 md:bottom-6 left-4 right-4 sm:left-6 sm:right-auto z-[60] flex flex-col gap-2 max-w-sm pointer-events-none"></div>
 
-  <!-- Modal: Quick Auto-Rating Prompt (opens when marking watched/read) -->
-  <div id="rateModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/65 backdrop-blur-sm p-0 sm:p-4">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl w-full max-w-md shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+  <!-- Slide-Up Detail Sheet Modal (tap any poster!) -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/75 backdrop-blur-sm p-0 sm:p-4">
+    <div id="detailSheetCard" class="sheet-enter bg-white dark:bg-slate-900 border-t sm:border border-slate-200 dark:border-white/10 rounded-t-[28px] sm:rounded-3xl w-full max-w-xl max-h-[90vh] overflow-y-auto shadow-2xl">
+      <!-- Drag handle (mobile) -->
+      <div class="sm:hidden flex justify-center pt-2.5 pb-1">
+        <span class="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700"></span>
+      </div>
+      <div id="detailContent" class="p-5 sm:p-6 space-y-5"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Quick Auto-Rating Prompt -->
+  <div id="rateModal" class="hidden fixed inset-0 z-[55] flex items-end sm:items-center justify-center bg-slate-950/75 backdrop-blur-sm p-0 sm:p-4">
+    <div class="sheet-enter bg-white dark:bg-slate-900 border-t sm:border border-slate-200 dark:border-white/10 rounded-t-[28px] sm:rounded-3xl w-full max-w-md shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-white/10 flex items-center justify-between">
         <div>
           <h2 class="text-lg font-extrabold">איך היה? דרג 1–10</h2>
           <p id="rateModalTitle" class="text-xs font-semibold text-teal-600 dark:text-teal-400 truncate max-w-[280px]"></p>
         </div>
-        <button id="rateSkipXBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">✕</button>
+        <button id="rateSkipXBtn" type="button" class="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-white/10 text-slate-500">✕</button>
       </div>
       <div class="p-5 space-y-4">
         <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-          הכותר עבר אוטומטית ללשונית <strong>„נצפו / נקראו”</strong>. בחר ציון כדי לעדכן את עמודה E ולסנכרן גם את <strong>פרופיל הטעם והכיול</strong>:
+          הכותר עבר ללשונית <strong>„נצפו / נקראו”</strong>. בחר ציון כדי לעדכן את הגיליון ולסנכרן את <strong>פרופיל הטעם והכיול</strong>:
         </p>
-
-        <!-- Quick integer tap buttons 1-10 -->
         <div id="rateQuickButtons" class="grid grid-cols-5 gap-2"></div>
-
-        <!-- Fine-tune .5 selector -->
-        <div class="flex items-center justify-between gap-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5">
-          <span class="text-xs font-bold text-slate-600 dark:text-slate-300">דיוק חצי נקודה:</span>
-          <div class="flex items-center gap-2">
+        <div class="flex items-center justify-between gap-3 rounded-2xl bg-slate-100/80 dark:bg-white/[0.05] px-4 py-2.5">
+          <span class="text-xs font-bold text-slate-600 dark:text-slate-300">דיוק חצי נקודה</span>
+          <div class="flex items-center gap-2.5">
             <input id="rateSlider" type="range" min="1" max="10" step="0.5" value="8.5" class="w-32 accent-teal-600" />
             <span id="rateSelectedDisplay" class="w-10 text-center text-sm font-extrabold text-teal-600 dark:text-teal-400">8.5</span>
           </div>
         </div>
-
         <div class="flex items-center justify-between gap-2 pt-1">
-          <button id="rateSkipBtn" type="button" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <button id="rateSkipBtn" type="button" class="px-4 py-2.5 rounded-2xl border border-slate-300 dark:border-white/15 text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10">
             דלג לעת עתה
           </button>
-          <button id="rateSaveBtn" type="button" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-sm font-bold shadow-sm transition active:scale-95">
+          <button id="rateSaveBtn" type="button" class="px-5 py-2.5 rounded-2xl bg-teal-600 hover:bg-teal-500 text-white text-sm font-bold shadow-sm transition active:scale-95">
             שמור דירוג
           </button>
         </div>
@@ -223,234 +264,232 @@
   </div>
 
   <!-- Modal: Add New Item -->
-  <div id="addModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-sm p-0 sm:p-4">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl">
-      <div class="sticky top-0 bg-white/95 dark:bg-slate-900/95 px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+  <div id="addModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/75 backdrop-blur-sm p-0 sm:p-4">
+    <div class="sheet-enter bg-white dark:bg-slate-900 border-t sm:border border-slate-200 dark:border-white/10 rounded-t-[28px] sm:rounded-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="sticky top-0 bg-white/95 dark:bg-slate-900/95 px-5 py-4 border-b border-slate-200 dark:border-white/10 flex items-center justify-between">
         <h2 class="text-lg font-extrabold">הוספת כותר חדש</h2>
-        <button data-close="addModal" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">✕</button>
+        <button data-close="addModal" type="button" class="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-white/10 text-slate-500">✕</button>
       </div>
-      <form id="addForm" class="p-5 space-y-4">
+      <form id="addForm" class="p-5 space-y-3.5">
         <div>
-          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">קטגוריה / לשונית בגיליון</label>
-          <select id="addTab" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500">
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">קטגוריה / לשונית בגיליון</label>
+          <select id="addTab" class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-slate-50 dark:bg-white/[0.06] px-3 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500">
             <option value="סדרות">סדרות</option>
             <option value="ספרים">ספרים</option>
             <option value="סרטים">סרטים</option>
           </select>
         </div>
-
         <div>
-          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">שם הכותר *</label>
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">שם הכותר *</label>
           <input id="addTitle" required placeholder="למשל: Severance או Project Hail Mary"
-            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
-          <p id="duplicateWarning" class="hidden mt-1.5 text-xs font-semibold text-rose-500">הכותר הזה כבר קיים בלשונית שנבחרה.</p>
+            class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-slate-50 dark:bg-white/[0.06] px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          <p id="duplicateWarning" class="hidden mt-1 text-xs font-semibold text-rose-500">הכותר הזה כבר קיים בלשונית שנבחרה.</p>
         </div>
-
         <div>
-          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">סוג / ז'אנר</label>
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">סוג / ז'אנר</label>
           <input id="addGenre" placeholder="למשל: מדע בדיוני / מתח פסיכולוגי"
-            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-slate-50 dark:bg-white/[0.06] px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
         </div>
-
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">דירוג התאמה (1–10)</label>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">דירוג התאמה (1–10)</label>
             <input id="addMatch" type="number" step="0.5" min="1" max="10" placeholder="9.0"
-              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-slate-50 dark:bg-white/[0.06] px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">הדירוג שלי (1–10)</label>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">הדירוג שלי (1–10)</label>
             <input id="addRating" type="number" step="0.5" min="1" max="10" placeholder="אופציונלי"
-              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-slate-50 dark:bg-white/[0.06] px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
           </div>
         </div>
-
-        <div id="addMediaFields" class="space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div id="addMediaFields" class="space-y-3">
+          <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">ציון Rotten Tomatoes (%)</label>
-              <input id="addRT" type="number" min="0" max="100" placeholder="למשל 92"
-                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Rotten Tomatoes (%)</label>
+              <input id="addRT" type="number" min="0" max="100" placeholder="92"
+                class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-slate-50 dark:bg-white/[0.06] px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">זמינות בקנדה</label>
-              <input id="addPlatform" placeholder="Netflix / Apple TV+ / Crave..."
-                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">זמינות בקנדה</label>
+              <input id="addPlatform" placeholder="Netflix / Apple TV+..."
+                class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-slate-50 dark:bg-white/[0.06] px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
             </div>
           </div>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400">אם מוגדר <code>TMDB_API_KEY</code> ב-Apps Script, הפוסטר יישלף ויישמר אוטומטית בגיליון.</p>
         </div>
-
-        <div id="addBookFields" class="hidden space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div id="addBookFields" class="hidden space-y-3">
+          <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">ציון Goodreads</label>
-              <input id="addGoodreads" placeholder="למשל 4.35 / 5"
-                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">ציון Goodreads</label>
+              <input id="addGoodreads" placeholder="4.35 / 5"
+                class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-slate-50 dark:bg-white/[0.06] px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">רמת קושי באנגלית</label>
-              <input id="addEnglish" placeholder="קלה-בינונית / קולחת"
-                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">רמת קושי באנגלית</label>
+              <input id="addEnglish" placeholder="קלה-בינונית"
+                class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-slate-50 dark:bg-white/[0.06] px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
             </div>
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">זמינות בעברית / אפליקציות</label>
-            <input id="addHebrew" placeholder="למשל: זמין דיגיטלית ב-e-vrit / מודפס בלבד / לא תורגם"
-              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">זמינות בעברית / אפליקציות</label>
+            <input id="addHebrew" placeholder="דיגיטלית ב-e-vrit / מודפס בלבד / לא תורגם"
+              class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-slate-50 dark:bg-white/[0.06] px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">זמינות ב-Audible</label>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">זמינות ב-Audible</label>
             <input id="addAudible" placeholder="כן (Audible.ca)"
-              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-slate-50 dark:bg-white/[0.06] px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
           </div>
         </div>
-
         <div>
-          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">למה זה מתאים לי</label>
-          <textarea id="addWhy" rows="2" placeholder="הסבר קצר על החיבור לטעם האישי..."
-            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">למה זה מתאים לי</label>
+          <textarea id="addWhy" rows="2" placeholder="הסבר קצר..."
+            class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-slate-50 dark:bg-white/[0.06] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
         </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">מקור ההמלצה</label>
-            <input id="addSource" placeholder="חבר / מאמר / פודקאסט"
-              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">מקור ההמלצה</label>
+            <input id="addSource" placeholder="חבר / מאמר"
+              class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-slate-50 dark:bg-white/[0.06] px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">הערות</label>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">הערות</label>
             <input id="addNotes" placeholder="הערה נוספת"
-              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-slate-50 dark:bg-white/[0.06] px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
           </div>
         </div>
-
         <label class="flex items-center gap-2 text-sm font-medium cursor-pointer">
           <input id="addWatched" type="checkbox" class="w-4 h-4 accent-teal-600 rounded" />
           <span>כבר נצפה / נקרא</span>
         </label>
-
         <div class="flex items-center justify-end gap-2 pt-2">
-          <button data-close="addModal" type="button" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">ביטול</button>
-          <button id="addSubmitBtn" type="submit" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-sm font-bold shadow-sm transition">שמור כותר</button>
+          <button data-close="addModal" type="button" class="px-4 py-2.5 rounded-2xl border border-slate-300 dark:border-white/15 text-sm font-semibold">ביטול</button>
+          <button id="addSubmitBtn" type="submit" class="px-5 py-2.5 rounded-2xl bg-teal-600 hover:bg-teal-500 text-white text-sm font-bold transition">שמור כותר</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- Modal: What to watch / read now? -->
-  <div id="pickerModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-sm p-0 sm:p-4">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl">
-      <div class="sticky top-0 bg-white/95 dark:bg-slate-900/95 px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+  <div id="pickerModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/75 backdrop-blur-sm p-0 sm:p-4">
+    <div class="sheet-enter bg-white dark:bg-slate-900 border-t sm:border border-slate-200 dark:border-white/10 rounded-t-[28px] sm:rounded-3xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="sticky top-0 bg-white/95 dark:bg-slate-900/95 px-5 py-4 border-b border-slate-200 dark:border-white/10 flex items-center justify-between">
         <div>
           <h2 class="text-lg font-extrabold">מה לראות או לקרוא עכשיו?</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400">הגרלה חכמה של 1–3 כותרים פעילים שלא נצפו/נקראו עם ציון התאמה ≥ 8.5</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">הגרלת 1–3 כותרים פעילים עם התאמה ≥ 8.5</p>
         </div>
-        <button data-close="pickerModal" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">✕</button>
+        <button data-close="pickerModal" type="button" class="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-white/10 text-slate-500">✕</button>
       </div>
       <div class="p-5 space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-500 mb-1">קטגוריה</label>
-            <select id="pickerCategory" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-semibold">
-              <option value="all">הכל (סדרות + ספרים + סרטים)</option>
-              <option value="series">סדרות בלבד</option>
-              <option value="books">ספרים בלבד</option>
-              <option value="movies">סרטים בלבד</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-500 mb-1">פלטפורמה / פורמט</label>
-            <select id="pickerFilter" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-semibold">
-              <option value="all">כל הפלטפורמות</option>
-              <option value="netflix">Netflix Canada</option>
-              <option value="apple">Apple TV+</option>
-              <option value="disney">Disney+ Canada</option>
-              <option value="crave">Crave / HBO</option>
-              <option value="prime">Prime Video</option>
-              <option value="audible">Audible (ספרים)</option>
-              <option value="hebrew_digital">עברית דיגיטלית (ספרים)</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-500 mb-1">משך / פורמט</label>
-            <select id="pickerLength" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-semibold">
-              <option value="all">כל אורך</option>
-              <option value="short">קצר / ערב אחד (סרט או מיני-סדרה)</option>
-              <option value="long">מסע ארוך (עונות מרובות / ספר)</option>
-            </select>
-          </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <select id="pickerCategory" class="rounded-xl border border-slate-300 dark:border-white/15 bg-slate-50 dark:bg-white/[0.06] px-3 py-2 text-xs sm:text-sm font-semibold">
+            <option value="all">הכל</option>
+            <option value="series">סדרות בלבד</option>
+            <option value="books">ספרים בלבד</option>
+            <option value="movies">סרטים בלבד</option>
+          </select>
+          <select id="pickerFilter" class="rounded-xl border border-slate-300 dark:border-white/15 bg-slate-50 dark:bg-white/[0.06] px-3 py-2 text-xs sm:text-sm font-semibold">
+            <option value="all">כל הפלטפורמות</option>
+            <option value="netflix">Netflix Canada</option>
+            <option value="apple">Apple TV+</option>
+            <option value="disney">Disney+ Canada</option>
+            <option value="crave">Crave / HBO</option>
+            <option value="prime">Prime Video</option>
+            <option value="audible">Audible (ספרים)</option>
+            <option value="hebrew_digital">עברית דיגיטלית</option>
+          </select>
+          <select id="pickerLength" class="rounded-xl border border-slate-300 dark:border-white/15 bg-slate-50 dark:bg-white/[0.06] px-3 py-2 text-xs sm:text-sm font-semibold">
+            <option value="all">כל אורך</option>
+            <option value="short">ערב אחד (סרט / מיני-סדרה)</option>
+            <option value="long">מסע ארוך (עונות / ספר)</option>
+          </select>
         </div>
-
         <div class="flex items-center justify-between">
           <span id="pickerPoolInfo" class="text-xs text-slate-500 dark:text-slate-400"></span>
-          <button id="rerollPickerBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-sm font-bold transition active:scale-95">
-            <span>הגרל הצעות חדשות</span>
+          <button id="rerollPickerBtn" type="button" class="px-4 py-2 rounded-full bg-teal-600 hover:bg-teal-500 text-white text-xs sm:text-sm font-bold transition active:scale-95">
+            הגרל שוב
           </button>
         </div>
-
         <div id="pickerResults" class="space-y-3"></div>
       </div>
     </div>
   </div>
 
-  <!-- Modal: Settings + TMDB Backfill -->
-  <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-sm p-0 sm:p-4">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl">
-      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-        <h2 class="text-lg font-extrabold">הגדרות סנכרון ו-TMDB</h2>
-        <button data-close="settingsModal" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">✕</button>
+  <!-- Modal: Settings + TMDB Backfill + Theme (Mobile) -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/75 backdrop-blur-sm p-0 sm:p-4">
+    <div class="sheet-enter bg-white dark:bg-slate-900 border-t sm:border border-slate-200 dark:border-white/10 rounded-t-[28px] sm:rounded-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-white/10 flex items-center justify-between">
+        <h2 class="text-lg font-extrabold">הגדרות ו-TMDB</h2>
+        <button data-close="settingsModal" type="button" class="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-white/10 text-slate-500">✕</button>
       </div>
       <div class="p-5 space-y-4">
-        <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-          לאחר פריסת הקובץ <code>Code.gs</code> כ-Web App ב-Google Apps Script, הדבק כאן את הכתובת שהתקבלה. ההגדרות נשמרות מקומית בדפדפן שלך בלבד.
-        </p>
+        <div class="flex items-center justify-between rounded-2xl bg-slate-100/80 dark:bg-white/[0.05] px-4 py-3">
+          <span class="text-xs font-bold">מראה (כהה / בהיר)</span>
+          <button id="settingsThemeBtn" type="button" class="px-3 py-1.5 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-white/10 text-xs font-bold">
+            החלף תצוגה
+          </button>
+        </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">Apps Script Web App URL</label>
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Apps Script Web App URL</label>
           <input id="settingsApiUrl" type="url" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec"
-            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-slate-50 dark:bg-white/[0.06] px-3 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-teal-500" />
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">מפתח API_SECRET (אופציונלי)</label>
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">מפתח API_SECRET (אופציונלי)</label>
           <input id="settingsApiSecret" type="password" dir="ltr" placeholder="רק אם הגדרת API_SECRET ב-Script Properties"
-            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-slate-50 dark:bg-white/[0.06] px-3 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-teal-500" />
         </div>
 
-        <!-- TMDB Poster Lazy Backfill Card -->
-        <div class="rounded-2xl border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/50 p-4 space-y-2.5">
+        <div class="rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.04] p-4 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
-            <h3 class="text-xs font-extrabold">פוסטרים מ-TMDB (נשמר בעמודה G בגיליון)</h3>
+            <h3 class="text-xs font-extrabold">פוסטרים מ-TMDB (עמודה G בגיליון)</h3>
             <span id="tmdbStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">טרם נבדק</span>
           </div>
           <p class="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
-            המפתח <code>TMDB_API_KEY</code> נשמר רק בתוך <strong>Apps Script → Project Settings → Script Properties</strong> (לא בדפדפן). הפוסטרים נשלפים במנות של 5 ונשמרים לצמיתות בגיליון.
+            המפתח <code>TMDB_API_KEY</code> נשמר ב-<strong>Apps Script → Script Properties</strong> בלבד. הפוסטרים נשלפים במנות של 5 ונשמרים לצמיתות בגיליון.
           </p>
           <div class="flex items-center justify-between gap-2">
             <span id="tmdbMissingCount" class="text-[11px] font-semibold text-slate-500"></span>
-            <button id="fetchTmdbBatchBtn" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition active:scale-95">
-              שלוף פוסטרים מ-TMDB
+            <button id="fetchTmdbBatchBtn" type="button" class="px-3.5 py-2 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition active:scale-95">
+              שלוף פוסטרים
             </button>
           </div>
-          <div id="tmdbLog" class="hidden text-[11px] rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-slate-600 dark:text-slate-300"></div>
+          <div id="tmdbLog" class="hidden text-[11px] rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 px-3 py-2 text-slate-600 dark:text-slate-300"></div>
         </div>
 
-        <div class="rounded-xl bg-slate-100 dark:bg-slate-800/70 p-3 text-xs flex items-center justify-between gap-2">
-          <span class="text-slate-600 dark:text-slate-300">קישור ישיר לגיליון Google Sheets:</span>
+        <div class="rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.04] p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-xs font-extrabold">כריכות ספרים (Open Library / Google Books)</h3>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">ללא מפתח API</span>
+          </div>
+          <p class="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+            שליפה חינמית במנות של 5 ושמירה קבועה בעמודה <strong>M</strong> בגיליון „ספרים” (ללא שינוי של עמודות A–L).
+          </p>
+          <div class="flex items-center justify-between gap-2">
+            <span id="bookCoversMissingCount" class="text-[11px] font-semibold text-slate-500"></span>
+            <button id="fetchBookCoversBtn" type="button" class="px-3.5 py-2 rounded-full bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition active:scale-95">
+              שלוף כריכות ספרים
+            </button>
+          </div>
+          <div id="bookCoversLog" class="hidden text-[11px] rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 px-3 py-2 text-slate-600 dark:text-slate-300"></div>
+        </div>
+
+        <div class="rounded-2xl bg-slate-100/80 dark:bg-white/[0.05] px-4 py-3 text-xs flex items-center justify-between gap-2">
+          <span class="text-slate-600 dark:text-slate-300">קישור לגיליון Google Sheets:</span>
           <a href="https://docs.google.com/spreadsheets/d/1uhHCUxVOKwNuUQmopJJFXW9JoyDErtvK5YsWJXoib_4/edit" target="_blank" rel="noopener"
              class="font-bold text-teal-600 dark:text-teal-400 hover:underline whitespace-nowrap">פתח גיליון ↗</a>
         </div>
 
         <div id="settingsStatus" class="hidden rounded-xl px-3 py-2 text-xs font-semibold"></div>
 
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
-          <button id="resetDemoBtn" type="button" class="px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
-            חזור לסנאפשוט הדגמה
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <button id="resetDemoBtn" type="button" class="px-3 py-2 rounded-full border border-slate-300 dark:border-white/15 text-xs font-semibold text-slate-600 dark:text-slate-300">
+            חזור לסנאפשוט
           </button>
           <div class="flex items-center gap-2">
-            <button data-close="settingsModal" type="button" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">סגור</button>
-            <button id="saveSettingsBtn" type="button" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-sm font-bold transition">שמור וסנכרן</button>
+            <button data-close="settingsModal" type="button" class="px-4 py-2 rounded-full border border-slate-300 dark:border-white/15 text-sm font-semibold">סגור</button>
+            <button id="saveSettingsBtn" type="button" class="px-5 py-2 rounded-full bg-teal-600 hover:bg-teal-500 text-white text-sm font-bold transition">שמור וסנכרן</button>
           </div>
         </div>
       </div>
@@ -485,48 +524,36 @@
     const state = {
       activeTab: 'dashboard',
       data: cloneData(SEED_DATA),
-      mode: 'snapshot', // 'live' | 'snapshot'
+      mode: 'snapshot',
       tmdbConfigured: false,
       apiUrl: '',
       apiSecret: '',
       search: '',
+      searchOpen: false,
       dashCategory: 'all',
-      completedCategory: 'all', // all | series | books | movies
+      completedCategory: 'all',
       seriesPlatform: 'all',
       booksFilter: 'all',
       moviesPlatform: 'all',
       sortBy: 'match_desc',
       syncing: false,
-      pendingRating: null, // { sheetName, row, title, value }
+      pendingRating: null,
+      detailRef: null, // { sheetName, row }
       lastSynced: SEED_DATA.updatedAt
     };
 
-    function cloneData(obj) {
-      return JSON.parse(JSON.stringify(obj));
-    }
-
-    function safeStorageGet(k, fallback = '') {
-      try { return localStorage.getItem(k) || fallback; } catch (_) { return fallback; }
-    }
-    function safeStorageSet(k, v) {
-      try { localStorage.setItem(k, v); } catch (_) {}
-    }
-    function safeStorageRemove(k) {
-      try { localStorage.removeItem(k); } catch (_) {}
-    }
+    function cloneData(obj) { return JSON.parse(JSON.stringify(obj)); }
+    function safeStorageGet(k, fallback = '') { try { return localStorage.getItem(k) || fallback; } catch (_) { return fallback; } }
+    function safeStorageSet(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }
+    function safeStorageRemove(k) { try { localStorage.removeItem(k); } catch (_) {} }
 
     function escapeHtml(str) {
       return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
-    function normalizeTitle(str) {
-      return String(str || '').trim().toLowerCase().replace(/\s+/g, ' ');
-    }
+    function normalizeTitle(str) { return String(str || '').trim().toLowerCase().replace(/\s+/g, ' '); }
 
     function tierFromRating(r) {
       const n = Number(r);
@@ -546,28 +573,37 @@
         success: 'bg-emerald-600 text-white border-emerald-500',
         error: 'bg-rose-600 text-white border-rose-500',
         warn: 'bg-amber-500 text-slate-950 border-amber-400',
-        info: 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 border-slate-700 dark:border-slate-300'
+        info: 'bg-slate-900 dark:bg-white text-white dark:text-slate-950 border-slate-700 dark:border-slate-200'
       };
       const el = document.createElement('div');
-      el.className = `pointer-events-auto rounded-2xl border px-4 py-3 text-xs sm:text-sm font-semibold shadow-xl transition-all duration-300 ${colors[type] || colors.info}`;
+      el.className = `pointer-events-auto rounded-2xl border px-4 py-2.5 text-xs sm:text-sm font-bold shadow-xl transition-all duration-300 ${colors[type] || colors.info}`;
       el.textContent = msg;
       wrap.appendChild(el);
       setTimeout(() => {
         el.style.opacity = '0';
         el.style.transform = 'translateY(8px)';
         setTimeout(() => el.remove(), 300);
-      }, 3400);
+      }, 3200);
+    }
+
+    function applyThemeColorMeta() {
+      const meta = document.getElementById('themeColorMeta');
+      if (!meta) return;
+      const isDark = document.documentElement.classList.contains('dark');
+      meta.setAttribute('content', isDark ? '#0b1120' : '#f8fafc');
     }
 
     function getThemeFromStorage() {
       const saved = safeStorageGet(STORAGE_KEYS.THEME, 'dark');
       if (saved === 'light') document.documentElement.classList.remove('dark');
       else document.documentElement.classList.add('dark');
+      applyThemeColorMeta();
     }
 
     function toggleTheme() {
       const isDark = document.documentElement.classList.toggle('dark');
       safeStorageSet(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
+      applyThemeColorMeta();
     }
 
     function getItems(sheetName) {
@@ -590,17 +626,17 @@
 
       if (state.syncing) {
         dot.className = 'w-2 h-2 rounded-full bg-teal-400 animate-pulse';
-        label.textContent = 'מסנכרן...';
+        label.textContent = 'מסנכרן';
         refreshIcon.classList.add('animate-spin');
       } else {
         refreshIcon.classList.remove('animate-spin');
         if (state.mode === 'live' && state.apiUrl) {
           dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-          label.textContent = 'מחובר לגיליון חי';
+          label.textContent = 'חי';
           banner.classList.add('hidden');
         } else {
           dot.className = 'w-2 h-2 rounded-full bg-amber-400';
-          label.textContent = 'סנאפשוט מהגיליון';
+          label.textContent = 'סנאפשוט';
           banner.classList.remove('hidden');
         }
       }
@@ -610,23 +646,27 @@
     function updateTmdbSettingsUI() {
       const badge = document.getElementById('tmdbStatusBadge');
       const missingEl = document.getElementById('tmdbMissingCount');
-      const btn = document.getElementById('fetchTmdbBatchBtn');
-      if (!badge || !missingEl || !btn) return;
+      if (!badge || !missingEl) return;
 
       const missingSeries = getItems('סדרות').filter(i => !i.posterUrl).length;
       const missingMovies = getItems('סרטים').filter(i => !i.posterUrl).length;
       const totalMissing = missingSeries + missingMovies;
-      missingEl.textContent = totalMissing > 0 ? `חסרים ${totalMissing} פוסטרים (${missingSeries} סדרות, ${missingMovies} סרטים)` : 'לכל הכותרים יש פוסטר!';
+      missingEl.textContent = totalMissing > 0 ? `חסרים ${totalMissing} (${missingSeries} סדרות, ${missingMovies} סרטים)` : 'לכל הכותרים יש פוסטר!';
 
       if (state.mode !== 'live') {
         badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-700 dark:text-amber-300';
-        badge.textContent = 'דורש חיבור לגיליון';
+        badge.textContent = 'דורש חיבור';
       } else if (state.tmdbConfigured) {
         badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300';
         badge.textContent = 'TMDB מוגדר';
       } else {
         badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-700 dark:text-rose-300';
         badge.textContent = 'חסר TMDB_API_KEY';
+      }
+      const bookMissingEl = document.getElementById('bookCoversMissingCount');
+      if (bookMissingEl) {
+        const missingBooks = getItems('ספרים').filter(i => !i.posterUrl).length;
+        bookMissingEl.textContent = missingBooks > 0 ? `חסרות ${missingBooks} כריכות` : 'לכל הספרים יש כריכה!';
       }
     }
 
@@ -638,6 +678,19 @@
       const isAudible = /^כן|audible/i.test(aud) && !/לא זמין|אין/i.test(aud);
       const isNotTranslated = /לא תורגם/.test(he);
       return { isHebrewDigital, isPrintOnly, isAudible, isNotTranslated };
+    }
+
+    function shortPlatformLabel(platformStr) {
+      const p = String(platformStr || '').toLowerCase();
+      if (!p) return '';
+      if (p.includes('apple tv')) return 'Apple TV+';
+      if (p.includes('netflix')) return 'Netflix';
+      if (p.includes('disney')) return 'Disney+';
+      if (p.includes('crave') || p.includes('hbo')) return 'Crave';
+      if (p.includes('prime')) return 'Prime Video';
+      if (p.includes('paramount')) return 'Paramount+';
+      if (p.includes('tubi')) return 'Tubi';
+      return String(platformStr).split('/')[0].trim().slice(0, 18);
     }
 
     function matchesPlatformFilter(platformStr, key) {
@@ -654,30 +707,6 @@
     function parseGoodreadsNum(str) {
       const m = String(str || '').match(/(\d+(?:\.\d+)?)/);
       return m ? Number(m[1]) : -1;
-    }
-
-    function getKpis(sheetName) {
-      const items = getItems(sheetName);
-      const watched = items.filter(i => i.watched).length;
-      const active = items.filter(i => !i.watched);
-      const matched = active.filter(i => i.matchScore !== null && i.matchScore !== undefined && i.matchScore !== '');
-      const rated = items.filter(i => i.myRating !== null && i.myRating !== undefined && i.myRating !== '');
-      return {
-        total: items.length,
-        watched,
-        unwatched: active.length,
-        avgMatch: matched.length ? (matched.reduce((s, x) => s + Number(x.matchScore), 0) / matched.length).toFixed(1) : '—',
-        avgMyRating: rated.length ? (rated.reduce((s, x) => s + Number(x.myRating), 0) / rated.length).toFixed(1) : '—'
-      };
-    }
-
-    function matchScoreBadgeClass(score) {
-      const n = Number(score);
-      if (n >= 9.5) return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30';
-      if (n >= 9.0) return 'bg-teal-500/15 text-teal-700 dark:text-teal-300 border-teal-500/30';
-      if (n >= 8.5) return 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30';
-      if (n >= 7.5) return 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/30';
-      return 'bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/30';
     }
 
     function sortItems(list, isBook = false) {
@@ -705,10 +734,7 @@
     }
 
     async function fetchLiveData() {
-      if (!state.apiUrl) {
-        updateSyncUI();
-        return;
-      }
+      if (!state.apiUrl) { updateSyncUI(); return; }
       state.syncing = true;
       updateSyncUI();
       try {
@@ -718,9 +744,7 @@
           : `${state.apiUrl}${sep}_t=${Date.now()}`;
         const res = await fetch(url, { method: 'GET', redirect: 'follow' });
         const json = await res.json();
-        if (!json || !json.ok) {
-          throw new Error(json && json.error ? json.error : 'תגובה לא תקינה מה-API');
-        }
+        if (!json || !json.ok) throw new Error(json && json.error ? json.error : 'תגובה לא תקינה מה-API');
         state.data = json;
         state.mode = 'live';
         state.tmdbConfigured = Boolean(json.tmdbConfigured);
@@ -750,13 +774,10 @@
         redirect: 'follow'
       });
       const json = await res.json();
-      if (!json || !json.ok) {
-        throw new Error(json && json.error ? json.error : 'עדכון נכשל בגיליון');
-      }
+      if (!json || !json.ok) throw new Error(json && json.error ? json.error : 'עדכון נכשל בגיליון');
       return json;
     }
 
-    // Local mirror of non-destructive calibration sync so UI reflects ratings immediately
     function syncLocalCalibration(sheetName, title, rating) {
       const p = state.data.tabs && state.data.tabs['פרופיל טעם וכיול'];
       if (!p) return;
@@ -783,75 +804,68 @@
       } else if (rating !== null) {
         p.appRatedSync.push({
           index: p.appRatedSync.length + 1,
-          title,
-          category: sheetName,
-          rating,
-          tier: tierFromRating(rating),
-          updatedAt: today
+          title, category: sheetName, rating, tier: tierFromRating(rating), updatedAt: today
         });
       }
     }
 
     async function toggleWatched(sheetName, rowNum) {
-      const items = getItems(sheetName);
-      const item = items.find(i => Number(i.row) === Number(rowNum));
+      const item = getItems(sheetName).find(i => Number(i.row) === Number(rowNum));
       if (!item) return;
 
       const prev = item.watched;
       const next = !prev;
-      item.watched = next; // Optimistic UI
+      item.watched = next;
+      closeModal('detailModal');
       updateSyncUI();
       render();
 
       try {
         const res = await postAction({ action: 'toggleWatched', tab: sheetName, row: item.row, watched: next });
         if (next) {
-          // Immediately prompt for quick rating when marking watched/read!
           openRateModal(sheetName, item);
-          const msg = res.localOnly ? `הועבר ל„נצפו / נקראו” (מקומי)` : `הועבר ל„נצפו / נקראו” ונשמר בגיליון`;
-          showToast(msg, 'success');
+          showToast(res.localOnly ? 'הועבר ל„הושלמו” (מקומי)' : 'הועבר ל„הושלמו” ונשמר בגיליון', 'success');
         } else {
-          const msg = res.localOnly ? `הוחזר לרשימה הפעילה (מקומי)` : `הוחזר לרשימה הפעילה בגיליון`;
-          showToast(msg, 'info');
+          showToast(res.localOnly ? 'הוחזר לרשימה הפעילה (מקומי)' : 'הוחזר לרשימה הפעילה בגיליון', 'info');
         }
       } catch (err) {
-        item.watched = prev; // Rollback on failure
+        item.watched = prev;
         updateSyncUI();
         render();
-        showToast('שגיאה בשמירת הסטטוס (בוטל): ' + err.message, 'error');
+        showToast('שגיאה בשמירת הסטטוס: ' + err.message, 'error');
       }
     }
 
     async function updateRating(sheetName, rowNum, newVal) {
-      const items = getItems(sheetName);
-      const item = items.find(i => Number(i.row) === Number(rowNum));
+      const item = getItems(sheetName).find(i => Number(i.row) === Number(rowNum));
       if (!item) return;
 
       const prev = item.myRating;
       const parsed = newVal === '' ? null : Number(newVal);
       if (parsed !== null && (isNaN(parsed) || parsed < 1 || parsed > 10)) {
         showToast('הדירוג חייב להיות בין 1 ל-10', 'warn');
-        render();
         return;
       }
 
       item.myRating = parsed;
       syncLocalCalibration(sheetName, item.title, parsed);
       render();
+      if (state.detailRef && state.detailRef.sheetName === sheetName && Number(state.detailRef.row) === Number(rowNum) && !document.getElementById('detailModal').classList.contains('hidden')) {
+        openDetailModal(sheetName, rowNum);
+      }
 
       try {
         const res = await postAction({ action: 'updateRating', tab: sheetName, row: item.row, rating: parsed === null ? '' : parsed });
         const label = parsed === null ? 'נוקה' : `${parsed}/10`;
-        showToast(res.localOnly ? `הדירוג עודכן מקומית (${label})` : `נשמר בגיליון וסונכרן לכיול (${label})`, 'success');
+        showToast(res.localOnly ? `דירוג עודכן מקומית (${label})` : `נשמר בגיליון וסונכרן לכיול (${label})`, 'success');
       } catch (err) {
         item.myRating = prev;
         syncLocalCalibration(sheetName, item.title, prev);
         render();
-        showToast('שגיאה בשמירת הדירוג (בוטל): ' + err.message, 'error');
+        showToast('שגיאה בשמירת הדירוג: ' + err.message, 'error');
       }
     }
 
-    // Quick Auto-Rating Modal logic
     function openRateModal(sheetName, item) {
       const defaultVal = item.myRating !== null && item.myRating !== undefined ? Number(item.myRating) : 8.5;
       state.pendingRating = { sheetName, row: item.row, title: item.title, value: defaultVal };
@@ -872,7 +886,7 @@
           <button type="button" data-quick-rate="${i}" class="py-2 rounded-xl border text-sm font-extrabold transition active:scale-95 ${
             active
               ? 'bg-teal-600 text-white border-teal-600 shadow-sm'
-              : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-teal-500'
+              : 'bg-slate-50 dark:bg-white/[0.06] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-white/10 hover:border-teal-500'
           }">${i}</button>
         `);
       }
@@ -888,7 +902,7 @@
       });
     }
 
-    // TMDB lazy batch enrichment
+    // TMDB lazy batch enrichment (with exact diagnostics)
     async function runTmdbBatch() {
       const logEl = document.getElementById('tmdbLog');
       const btn = document.getElementById('fetchTmdbBatchBtn');
@@ -934,191 +948,332 @@
           let diag = `נשמרו 0 פוסטרים בגיליון "${targetTab}" (מצב מפתח: ${res.keyMode || '?'}, אורך: ${res.keyLength || '?'}). נותרו עוד ${res.remaining || 0} חסרים.`;
           if (errs.length) diag += `\nשגיאות TMDB:\n- ${errs.slice(0, 3).join('\n- ')}`;
           else if (missingMatches.length) diag += `\nלא נמצאו התאמות עבור: ${missingMatches.join(', ')}`;
-          else diag += `\nבדוק ש-TMDB_API_KEY תקין ושפריסת Apps Script עודכנה (Deploy → Manage deployments).`;
+          else diag += `\nבדוק ש-TMDB_API_KEY תקין ושפריסת Apps Script עודכנה.`;
           logEl.textContent = diag;
-          showToast('לא נשמרו פוסטרים — ראה פירוט שגיאה בהגדרות.', 'warn');
+          showToast('לא נשמרו פוסטרים — ראה פירוט בהגדרות.', 'warn');
         }
       } catch (err) {
         const msg = String(err.message || err);
         if (msg.includes('TMDB_API_KEY_NOT_CONFIGURED')) {
           state.tmdbConfigured = false;
           updateTmdbSettingsUI();
-          logEl.textContent = 'לא נמצא TMDB_API_KEY ב-Apps Script. הוסף אותו תחת Project Settings → Script Properties ופרוס גרסה חדשה.';
+          logEl.textContent = 'לא נמצא TMDB_API_KEY ב-Apps Script. הוסף אותו תחת Project Settings → Script Properties.';
         } else {
           logEl.textContent = 'שגיאה בשליפה מ-TMDB: ' + msg;
         }
       } finally {
         btn.disabled = false;
-        btn.textContent = 'שלוף פוסטרים מ-TMDB';
+        btn.textContent = 'שלוף פוסטרים';
       }
     }
 
-    function renderFilterBar(tabType) {
-      return `
-        <div class="flex flex-col sm:flex-row gap-2.5">
-          <div class="relative flex-1">
-            <svg class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input id="searchInput" type="search" value="${escapeHtml(state.search)}" placeholder="חיפוש לפי שם, ז'אנר, פלטפורמה או הערה..."
-              class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 pr-9 pl-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
-          </div>
-          <select id="sortBySelect" class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500">
-            <option value="match_desc" ${state.sortBy === 'match_desc' ? 'selected' : ''}>מיון: התאמה (גבוה→נמוך)</option>
-            <option value="rating_desc" ${state.sortBy === 'rating_desc' ? 'selected' : ''}>מיון: הדירוג שלי</option>
-            <option value="ext_desc" ${state.sortBy === 'ext_desc' ? 'selected' : ''}>${tabType === 'books' ? 'מיון: Goodreads' : 'מיון: Rotten Tomatoes'}</option>
-            <option value="title_asc" ${state.sortBy === 'title_asc' ? 'selected' : ''}>מיון: שם (A–Z)</option>
-          </select>
-        </div>
-      `;
-    }
+    async function runBookCoversBatch() {
+      const logEl = document.getElementById('bookCoversLog');
+      const btn = document.getElementById('fetchBookCoversBtn');
+      logEl.classList.remove('hidden');
 
-    function renderRatingSelect(sheetName, item) {
-      const val = item.myRating === null || item.myRating === undefined ? '' : String(Number(item.myRating));
-      const opts = ['<option value="">—</option>'];
-      for (let r = 10; r >= 1; r -= 0.5) {
-        const s = Number.isInteger(r) ? String(r) : r.toFixed(1);
-        opts.push(`<option value="${s}" ${val === s ? 'selected' : ''}>${s}</option>`);
+      if (state.mode !== 'live' || !state.apiUrl) {
+        logEl.className = 'text-[11px] rounded-xl bg-amber-500/10 border border-amber-500/30 px-3 py-2 text-amber-800 dark:text-amber-200';
+        logEl.textContent = 'יש לחבר תחילה את כתובת ה-Web App של Apps Script בהגדרות.';
+        return;
       }
-      return `
-        <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400">
-          <span>הדירוג שלי:</span>
-          <select data-action="rate" data-sheet="${escapeHtml(sheetName)}" data-row="${item.row}"
-            class="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2 py-1 text-xs font-bold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500">
-            ${opts.join('')}
-          </select>
-        </label>
-      `;
+
+      btn.disabled = true;
+      btn.textContent = 'שולף...';
+      logEl.className = 'text-[11px] rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 px-3 py-2 text-slate-600 dark:text-slate-300';
+      logEl.textContent = 'שולף עד 5 כריכות חסרות מ-Open Library / Google Books...';
+
+      try {
+        const res = await postAction({ action: 'enrichBatch', tab: 'ספרים', limit: 5 });
+        const updated = res.updated || [];
+        let foundCount = 0;
+        updated.forEach(u => {
+          if (u.posterUrl) {
+            const it = getItems('ספרים').find(x => Number(x.row) === Number(u.row));
+            if (it) it.posterUrl = u.posterUrl;
+            foundCount++;
+          }
+        });
+        safeStorageSet(STORAGE_KEYS.CACHE, JSON.stringify(state.data));
+        updateTmdbSettingsUI();
+        render();
+
+        const errs = res.errors || [];
+        const missingMatches = res.notFound || [];
+        if (foundCount > 0) {
+          logEl.className = 'text-[11px] rounded-xl bg-emerald-500/10 border border-emerald-500/30 px-3 py-2 text-emerald-800 dark:text-emerald-200 whitespace-pre-line';
+          let msg = `נשמרו ${foundCount} כריכות ספרים בגיליון „ספרים” (עמודה M). נותרו עוד ${res.remaining || 0} חסרות.`;
+          if (missingMatches.length) msg += `\nלא נמצאו: ${missingMatches.join(', ')}`;
+          if (errs.length) msg += `\nשגיאות: ${errs.slice(0, 2).join(' | ')}`;
+          logEl.textContent = msg;
+          showToast(`נשלפו ${foundCount} כריכות ספרים!`, 'success');
+        } else {
+          logEl.className = 'text-[11px] rounded-xl bg-rose-500/10 border border-rose-500/30 px-3 py-2 text-rose-800 dark:text-rose-200 whitespace-pre-line';
+          let diag = `נשמרו 0 כריכות. נותרו עוד ${res.remaining || 0} חסרות.`;
+          if (errs.length) diag += `\nשגיאות:\n- ${errs.slice(0, 3).join('\n- ')}`;
+          if (missingMatches.length) diag += `\nלא נמצאו התאמות: ${missingMatches.join(', ')}`;
+          logEl.textContent = diag;
+          showToast('לא נמצאו כריכות במנה זו.', 'warn');
+        }
+      } catch (err) {
+        logEl.className = 'text-[11px] rounded-xl bg-rose-500/10 border border-rose-500/30 px-3 py-2 text-rose-800 dark:text-rose-200';
+        logEl.textContent = 'שגיאה בשליפת כריכות: ' + (err.message || err);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'שלוף כריכות ספרים';
+      }
     }
 
-    function renderThumb(item, sheetName) {
+    // Minimalist typographic gradient selector for covers without poster images
+    function coverGradientForTitle(title, sheetName) {
+      let h = 0;
+      const s = String(title || '');
+      for (let i = 0; i < s.length; i++) h = ((h << 5) - h) + s.charCodeAt(i);
+      const idx = Math.abs(h) % 5;
+      if (sheetName === 'ספרים') {
+        const palettes = [
+          'from-amber-700 via-stone-800 to-slate-950',
+          'from-teal-800 via-slate-800 to-slate-950',
+          'from-indigo-800 via-slate-900 to-slate-950',
+          'from-rose-900 via-stone-900 to-slate-950',
+          'from-emerald-900 via-slate-900 to-slate-950'
+        ];
+        return palettes[idx];
+      }
+      const palettes = [
+        'from-slate-700 via-slate-800 to-slate-950',
+        'from-teal-800 via-slate-900 to-slate-950',
+        'from-sky-800 via-slate-900 to-slate-950',
+        'from-indigo-900 via-slate-900 to-slate-950',
+        'from-cyan-900 via-slate-900 to-slate-950'
+      ];
+      return palettes[idx];
+    }
+
+    function renderPosterVisual(item, sheetName, big = false) {
       const isBook = sheetName === 'ספרים';
       if (!isBook && item.posterUrl && item.posterUrl.startsWith('http')) {
-        return `
-          <div class="w-16 sm:w-20 aspect-[2/3] rounded-xl overflow-hidden bg-slate-200 dark:bg-slate-800 shrink-0 shadow-sm border border-slate-200/70 dark:border-slate-700/60">
-            <img src="${escapeHtml(item.posterUrl)}" alt="${escapeHtml(item.title)}" loading="lazy"
-              class="w-full h-full object-cover" onerror="this.parentElement.style.display='none'" />
-          </div>
-        `;
+        return `<img src="${escapeHtml(item.posterUrl)}" alt="${escapeHtml(item.title)}" loading="lazy"
+          class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+          onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+        <div class="hidden w-full h-full bg-gradient-to-br ${coverGradientForTitle(item.title, sheetName)} p-4 flex flex-col justify-between text-white">
+          <span class="text-[10px] font-bold tracking-widest opacity-60 uppercase">${sheetName === 'סרטים' ? 'FILM' : 'SERIES'}</span>
+          <span class="${big ? 'text-xl' : 'text-sm'} font-extrabold leading-tight line-clamp-3">${escapeHtml(item.title)}</span>
+          <span class="w-8 h-1 rounded-full bg-teal-400/70"></span>
+        </div>`;
       }
-      const initial = escapeHtml((item.title || '?').trim().charAt(0).toUpperCase());
+
       if (isBook) {
-        return `
-          <div class="w-14 sm:w-16 aspect-[2/3] rounded-xl shrink-0 bg-gradient-to-br from-amber-600/90 to-slate-900 text-amber-50 flex flex-col items-center justify-between p-2 shadow-sm border border-amber-500/30 select-none">
-            <span class="w-full h-1 rounded-full bg-amber-300/60"></span>
-            <span class="text-lg font-extrabold tracking-tight">${initial}</span>
-            <span class="text-[9px] font-bold opacity-80">BOOK</span>
+        const cleanBookTitle = String(item.title || '').split('–')[0].trim();
+        const author = String(item.title || '').includes('–') ? String(item.title).split('–').slice(1).join('–').trim() : '';
+        if (item.posterUrl && item.posterUrl.startsWith('http')) {
+          return `<img src="${escapeHtml(item.posterUrl)}" alt="${escapeHtml(cleanBookTitle)}" loading="lazy"
+            class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+            onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+          <div class="hidden w-full h-full bg-gradient-to-br ${coverGradientForTitle(item.title, sheetName)} p-4 flex flex-col justify-between text-amber-50 relative">
+            <div class="absolute inset-y-0 right-0 w-1.5 bg-black/25"></div>
+            <div class="flex items-center justify-between pr-1">
+              <span class="text-[9px] font-bold tracking-widest uppercase text-amber-300/80">BOOK</span>
+              <span class="w-5 h-0.5 rounded-full bg-amber-300/50"></span>
+            </div>
+            <div class="pr-1 space-y-1.5">
+              <div class="${big ? 'text-xl' : 'text-sm sm:text-[15px]'} font-extrabold leading-snug line-clamp-3">${escapeHtml(cleanBookTitle)}</div>
+              ${author ? `<div class="text-[10px] sm:text-[11px] font-medium text-amber-100/70 line-clamp-2">${escapeHtml(author)}</div>` : ''}
+            </div>
+            <div class="pr-1 h-1 w-8 rounded-full bg-amber-400/60"></div>
+          </div>`;
+        }
+        return `<div class="w-full h-full bg-gradient-to-br ${coverGradientForTitle(item.title, sheetName)} p-4 flex flex-col justify-between text-amber-50 relative">
+          <div class="absolute inset-y-0 right-0 w-1.5 bg-black/25"></div>
+          <div class="flex items-center justify-between pr-1">
+            <span class="text-[9px] font-bold tracking-widest uppercase text-amber-300/80">BOOK</span>
+            <span class="w-5 h-0.5 rounded-full bg-amber-300/50"></span>
           </div>
-        `;
+          <div class="pr-1 space-y-1.5">
+            <div class="${big ? 'text-xl' : 'text-sm sm:text-[15px]'} font-extrabold leading-snug line-clamp-3">${escapeHtml(cleanBookTitle)}</div>
+            ${author ? `<div class="text-[10px] sm:text-[11px] font-medium text-amber-100/70 line-clamp-2">${escapeHtml(author)}</div>` : ''}
+          </div>
+          <div class="pr-1 h-1 w-8 rounded-full bg-amber-400/60"></div>
+        </div>`;
       }
-      const grad = sheetName === 'סרטים' ? 'from-sky-700 to-slate-900' : 'from-teal-700 to-slate-900';
-      const lbl = sheetName === 'סרטים' ? 'FILM' : 'TV';
+
+      return `<div class="w-full h-full bg-gradient-to-br ${coverGradientForTitle(item.title, sheetName)} p-4 flex flex-col justify-between text-white">
+        <span class="text-[10px] font-bold tracking-widest opacity-60 uppercase">${sheetName === 'סרטים' ? 'FILM' : 'SERIES'}</span>
+        <span class="${big ? 'text-xl' : 'text-sm sm:text-[15px]'} font-extrabold leading-tight line-clamp-3">${escapeHtml(item.title)}</span>
+        <span class="w-8 h-1 rounded-full bg-teal-400/70"></span>
+      </div>`;
+    }
+
+    function renderCompactMetaBadge(item, sheetName) {
+      if (sheetName === 'ספרים') {
+        const flags = getBookFlags(item);
+        if (flags.isPrintOnly) return '<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/20 text-amber-700 dark:text-amber-300">מודפס בלבד</span>';
+        if (flags.isHebrewDigital) return '<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">עברית דיגיטלית</span>';
+        if (flags.isAudible) return '<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-500/15 text-orange-700 dark:text-orange-300">Audible.ca</span>';
+        return '<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-200/70 dark:bg-white/10 text-slate-600 dark:text-slate-300">אנגלית</span>';
+      }
+      const p = shortPlatformLabel(item.platform);
+      if (!p) return '';
+      return `<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-200/70 dark:bg-white/10 text-slate-600 dark:text-slate-300 truncate max-w-full">${escapeHtml(p)}</span>`;
+    }
+
+    function renderPosterCard(item, sheetName, categoryLabel = '', isCompleted = false) {
+      const scoreText = item.matchScore !== null && item.matchScore !== undefined ? Number(item.matchScore).toFixed(1) : '';
+      const myRateText = item.myRating !== null && item.myRating !== undefined ? Number(item.myRating).toFixed(Number.isInteger(Number(item.myRating)) ? 0 : 1) : '';
+
       return `
-        <div class="w-14 sm:w-16 aspect-[2/3] rounded-xl shrink-0 bg-gradient-to-br ${grad} text-white flex flex-col items-center justify-between p-2 shadow-sm border border-white/10 select-none">
-          <span class="w-full h-0.5 rounded-full bg-white/30"></span>
-          <span class="text-lg font-extrabold">${initial}</span>
-          <span class="text-[9px] font-bold tracking-wider opacity-75">${lbl}</span>
+        <button type="button" data-open-detail="1" data-sheet="${escapeHtml(sheetName)}" data-row="${item.row}"
+          class="group card-enter text-right flex flex-col gap-2 focus:outline-none active:scale-[0.98] transition-transform">
+          <div class="relative w-full aspect-[2/3] rounded-2xl overflow-hidden bg-slate-200 dark:bg-slate-800 shadow-sm ring-1 ring-black/5 dark:ring-white/10">
+            ${renderPosterVisual(item, sheetName, false)}
+            <div class="absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-black/55 to-transparent pointer-events-none"></div>
+
+            ${scoreText ? `
+              <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-black/65 text-teal-300 backdrop-blur-md border border-white/15">
+                ${scoreText}
+              </span>
+            ` : ''}
+
+            ${isCompleted ? `
+              <span class="absolute top-2 right-2 px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-600/90 text-white backdrop-blur-md">
+                ${myRateText ? `★ ${myRateText}` : '✓'}
+              </span>
+            ` : (categoryLabel ? `
+              <span class="absolute top-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-black/60 text-white/95 backdrop-blur-md">
+                ${escapeHtml(categoryLabel)}
+              </span>
+            ` : '')}
+          </div>
+
+          <div class="px-0.5 space-y-1 min-w-0">
+            <h3 class="text-[13px] sm:text-sm font-bold leading-tight line-clamp-2 text-slate-900 dark:text-slate-100">${escapeHtml(item.title)}</h3>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              ${renderCompactMetaBadge(item, sheetName)}
+            </div>
+          </div>
+        </button>
+      `;
+    }
+
+    function openDetailModal(sheetName, rowNum) {
+      const item = getItems(sheetName).find(i => Number(i.row) === Number(rowNum));
+      if (!item) return;
+      state.detailRef = { sheetName, row: item.row };
+
+      const isBook = sheetName === 'ספרים';
+      const flags = isBook ? getBookFlags(item) : null;
+      const val = item.myRating === null || item.myRating === undefined ? '' : String(Number(item.myRating));
+      const opts = ['<option value="">ללא דירוג</option>'];
+      for (let r = 10; r >= 1; r -= 0.5) {
+        const s = Number.isInteger(r) ? String(r) : r.toFixed(1);
+        opts.push(`<option value="${s}" ${val === s ? 'selected' : ''}>${s} / 10</option>`);
+      }
+
+      const badges = [];
+      if (item.matchScore !== null && item.matchScore !== undefined) {
+        badges.push(`<span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-teal-500/15 text-teal-700 dark:text-teal-300 border border-teal-500/30">התאמה ${Number(item.matchScore).toFixed(1)}</span>`);
+      }
+      if (!isBook && item.rottenTomatoes !== null && item.rottenTomatoes !== undefined) {
+        badges.push(`<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-500/15 text-rose-700 dark:text-rose-300">RT ${item.rottenTomatoes}%</span>`);
+      }
+      if (isBook && item.goodreads) {
+        badges.push(`<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300">Goodreads ${escapeHtml(item.goodreads)}</span>`);
+      }
+      if (isBook && flags.isPrintOnly) badges.push('<span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/40">מודפס בלבד</span>');
+      if (isBook && flags.isHebrewDigital) badges.push('<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">עברית דיגיטלית</span>');
+      if (isBook && flags.isAudible) badges.push('<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-orange-500/15 text-orange-700 dark:text-orange-300">Audible.ca</span>');
+
+      document.getElementById('detailContent').innerHTML = `
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-start gap-4 min-w-0">
+            <div class="w-24 sm:w-28 aspect-[2/3] rounded-2xl overflow-hidden shrink-0 shadow-lg ring-1 ring-black/10 dark:ring-white/15">
+              ${renderPosterVisual(item, sheetName, true)}
+            </div>
+            <div class="min-w-0 space-y-2 pt-0.5">
+              <div class="flex flex-wrap gap-1.5">${badges.join('')}</div>
+              <h2 class="text-lg sm:text-xl font-extrabold leading-snug">${escapeHtml(item.title)}</h2>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">${escapeHtml(item.genre)}</p>
+            </div>
+          </div>
+          <button type="button" data-close="detailModal" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-white/10 text-slate-500 shrink-0">✕</button>
+        </div>
+
+        ${!isBook && item.platform ? `
+          <div class="rounded-2xl bg-slate-100/80 dark:bg-white/[0.05] px-4 py-3 text-xs sm:text-sm">
+            <span class="font-bold text-slate-500 dark:text-slate-400 block mb-0.5">זמינות בקנדה</span>
+            <span class="font-semibold">${escapeHtml(item.platform)}</span>
+          </div>
+        ` : ''}
+
+        ${isBook ? `
+          <div class="space-y-2 text-xs sm:text-sm">
+            ${item.englishLevel ? `<div class="rounded-2xl bg-slate-100/80 dark:bg-white/[0.05] px-4 py-2.5"><strong class="text-slate-500 dark:text-slate-400">רמת אנגלית:</strong> ${escapeHtml(item.englishLevel)}</div>` : ''}
+            ${item.hebrewAvailability ? `<div class="rounded-2xl bg-slate-100/80 dark:bg-white/[0.05] px-4 py-2.5"><strong class="text-slate-500 dark:text-slate-400">עברית / אפליקציות:</strong> ${escapeHtml(item.hebrewAvailability)}</div>` : ''}
+            ${item.audibleAvailability ? `<div class="rounded-2xl bg-slate-100/80 dark:bg-white/[0.05] px-4 py-2.5"><strong class="text-slate-500 dark:text-slate-400">Audible:</strong> ${escapeHtml(item.audibleAvailability)}</div>` : ''}
+          </div>
+        ` : ''}
+
+        ${item.whyFits ? `
+          <div class="space-y-1">
+            <h3 class="text-xs font-extrabold text-teal-600 dark:text-teal-400">למה זה מתאים לי</h3>
+            <p class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">${escapeHtml(item.whyFits)}</p>
+          </div>
+        ` : ''}
+
+        ${item.notes ? `
+          <div class="rounded-2xl border border-slate-200 dark:border-white/10 px-4 py-3 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            <strong class="block text-[11px] text-slate-400 mb-0.5">הערות</strong>
+            ${escapeHtml(item.notes)}
+          </div>
+        ` : ''}
+
+        ${item.source ? `<p class="text-[11px] text-slate-400">מקור: ${escapeHtml(item.source)}</p>` : ''}
+
+        <div class="pt-3 border-t border-slate-200 dark:border-white/10 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <button type="button" id="detailToggleWatchedBtn"
+            class="flex-1 py-3 px-4 rounded-2xl text-sm font-extrabold transition active:scale-[0.98] ${item.watched
+              ? 'bg-slate-200 dark:bg-white/10 text-slate-800 dark:text-slate-100 hover:bg-slate-300 dark:hover:bg-white/20'
+              : 'bg-teal-600 hover:bg-teal-500 text-white shadow-sm'}">
+            ${item.watched ? '↺ החזר לרשימה הפעילה' : (isBook ? '✓ סמן כנקרא' : '✓ סמן כנצפה')}
+          </button>
+
+          <label class="flex items-center justify-between gap-2 rounded-2xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-white/[0.05] px-3.5 py-2.5 text-xs font-bold shrink-0">
+            <span class="text-slate-500 dark:text-slate-400">דירוג:</span>
+            <select id="detailRatingSelect" class="bg-transparent text-sm font-extrabold focus:outline-none">
+              ${opts.join('')}
+            </select>
+          </label>
+        </div>
+      `;
+
+      document.querySelectorAll('#detailModal [data-close="detailModal"]').forEach(b => {
+        b.addEventListener('click', () => closeModal('detailModal'));
+      });
+      document.getElementById('detailToggleWatchedBtn').addEventListener('click', () => toggleWatched(sheetName, item.row));
+      document.getElementById('detailRatingSelect').addEventListener('change', (e) => updateRating(sheetName, item.row, e.target.value));
+
+      openModal('detailModal');
+    }
+
+    function renderChipsRow(chips, attrName, activeKey, amberKey = '') {
+      return `
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          ${chips.map(([k, lbl]) => {
+            const active = activeKey === k;
+            const cls = active
+              ? (k === amberKey ? 'bg-amber-500 text-slate-950 border-amber-500' : 'bg-teal-600 text-white border-teal-600')
+              : 'bg-white dark:bg-white/[0.05] border-slate-200/80 dark:border-white/[0.08] text-slate-600 dark:text-slate-300';
+            return `<button ${attrName}="${k}" type="button" class="shrink-0 px-3 py-1.5 rounded-full border text-xs font-bold transition active:scale-95 ${cls}">${lbl}</button>`;
+          }).join('')}
         </div>
       `;
     }
 
-    function renderMediaCard(item, sheetName, categoryLabel = '', isCompletedView = false) {
-      const isBook = sheetName === 'ספרים';
-      const btnText = isCompletedView
-        ? 'החזר לרשימה'
-        : (isBook ? 'סמן כנקרא' : 'סמן כנצפה');
-      const flags = isBook ? getBookFlags(item) : null;
-
-      let availabilityBadges = '';
-      if (isBook) {
-        const badges = [];
-        if (flags.isHebrewDigital) badges.push('<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">עברית דיגיטלית (e-vrit)</span>');
-        if (flags.isPrintOnly) badges.push('<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/50">מודפס בלבד</span>');
-        if (flags.isNotTranslated) badges.push('<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-500/15 text-slate-600 dark:text-slate-300 border border-slate-500/25">אנגלית בלבד</span>');
-        if (flags.isAudible) badges.push('<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-orange-500/15 text-orange-700 dark:text-orange-300 border border-orange-500/30">Audible.ca</span>');
-        availabilityBadges = badges.join('');
-      } else if (item.platform) {
-        availabilityBadges = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700">${escapeHtml(item.platform)}</span>`;
-      }
-
-      const extBadge = isBook
-        ? (item.goodreads ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/25">Goodreads: ${escapeHtml(item.goodreads)}</span>` : '')
-        : (item.rottenTomatoes !== null && item.rottenTomatoes !== undefined ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/25">RT ${item.rottenTomatoes}%</span>` : '');
-
-      const matchBadge = item.matchScore !== null && item.matchScore !== undefined
-        ? `<span class="inline-flex items-center px-2 py-0.5 rounded-lg border text-[11px] font-extrabold ${matchScoreBadgeClass(item.matchScore)}">התאמה ${Number(item.matchScore).toFixed(1)}</span>`
-        : '';
-
-      const catTag = categoryLabel
-        ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-teal-500/10 text-teal-700 dark:text-teal-300 border border-teal-500/25">${escapeHtml(categoryLabel)}</span>`
-        : '';
-
-      return `
-        <article class="card-enter rounded-2xl border ${isCompletedView ? 'border-emerald-500/30 bg-emerald-50/35 dark:bg-emerald-950/15' : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90'} p-4 shadow-sm hover:shadow-md transition-all flex flex-col gap-3">
-          <div class="flex items-start gap-3">
-            ${renderThumb(item, sheetName)}
-            <div class="min-w-0 flex-1 space-y-1.5">
-              <div class="flex flex-wrap items-center gap-1.5">
-                ${catTag}
-                ${matchBadge}
-                ${extBadge}
-              </div>
-              <h3 class="text-sm sm:text-base font-extrabold leading-snug tracking-tight">${escapeHtml(item.title)}</h3>
-              <p class="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400">${escapeHtml(item.genre)}</p>
-              <div class="flex flex-wrap gap-1 pt-0.5">${availabilityBadges}</div>
-            </div>
-          </div>
-
-          ${isBook && item.englishLevel ? `
-            <div class="text-xs rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60 px-3 py-2 text-slate-600 dark:text-slate-300">
-              <span class="font-bold text-slate-800 dark:text-slate-100">רמת אנגלית:</span> ${escapeHtml(item.englishLevel)}
-            </div>
-          ` : ''}
-
-          ${isBook && item.hebrewAvailability ? `
-            <div class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-              <span class="font-bold text-slate-800 dark:text-slate-100">עברית / אפליקציות:</span> ${escapeHtml(item.hebrewAvailability)}
-            </div>
-          ` : ''}
-
-          ${isBook && item.audibleAvailability ? `
-            <div class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-              <span class="font-bold text-slate-800 dark:text-slate-100">Audible:</span> ${escapeHtml(item.audibleAvailability)}
-            </div>
-          ` : ''}
-
-          ${item.whyFits ? `
-            <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-              <span class="font-bold text-teal-700 dark:text-teal-400">למה זה מתאים לי:</span> ${escapeHtml(item.whyFits)}
-            </p>
-          ` : ''}
-
-          ${item.notes ? `
-            <p class="text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50 rounded-xl px-3 py-2 leading-relaxed">
-              <span class="font-bold">הערה:</span> ${escapeHtml(item.notes)}
-            </p>
-          ` : ''}
-
-          <div class="mt-auto pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
-            ${renderRatingSelect(sheetName, item)}
-            <button data-action="toggle" data-sheet="${escapeHtml(sheetName)}" data-row="${item.row}" type="button"
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition active:scale-95 ${isCompletedView
-                ? 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700 hover:border-amber-500'
-                : 'bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-500'}">
-              <span>${isCompletedView ? '↺' : '✓'}</span>
-              <span>${btnText}</span>
-            </button>
-          </div>
-        </article>
-      `;
+    function posterGridHtml(contentHtml) {
+      return `<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4">${contentHtml}</div>`;
     }
 
     function renderDashboard() {
-      const sKpi = getKpis('סדרות');
-      const bKpi = getKpis('ספרים');
-      const mKpi = getKpis('סרטים');
-      const totalItems = sKpi.total + bKpi.total + mKpi.total;
-      const totalWatched = sKpi.watched + bKpi.watched + mKpi.watched;
-
-      // Active recommendations only (A = FALSE)
       const combined = [];
       if (state.dashCategory === 'all' || state.dashCategory === 'series') {
         getItems('סדרות').filter(i => !i.watched).forEach(i => combined.push({ item: i, sheet: 'סדרות', label: 'סדרה' }));
@@ -1131,196 +1286,93 @@
       }
 
       const filtered = combined.filter(x => matchesSearch(x.item));
-      filtered.sort((a, b) => (Number(b.item.matchScore) || 0) - (Number(a.item.matchScore) || 0));
-      const topList = state.search.trim() ? filtered : filtered.slice(0, 9);
+      filtered.sort((a, b) => {
+        if (state.sortBy === 'rating_desc') return (Number(b.item.myRating) || -1) - (Number(a.item.myRating) || -1);
+        if (state.sortBy === 'title_asc') return String(a.item.title || '').localeCompare(String(b.item.title || ''), 'en');
+        return (Number(b.item.matchScore) || 0) - (Number(a.item.matchScore) || 0);
+      });
 
-      const chipCls = (active) => active
-        ? 'bg-teal-600 text-white border-teal-600'
-        : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-teal-500';
+      const sAct = getItems('סדרות').filter(i => !i.watched).length;
+      const bAct = getItems('ספרים').filter(i => !i.watched).length;
+      const mAct = getItems('סרטים').filter(i => !i.watched).length;
 
       return `
-        <div class="space-y-6">
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            <button data-jump="completed" class="text-right rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-emerald-500/60 p-4 shadow-sm transition">
-              <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">פעילים / הושלמו</p>
-              <p class="text-2xl sm:text-3xl font-extrabold mt-1">${totalItems - totalWatched}</p>
-              <p class="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold mt-1">${totalWatched} ב„נצפו / נקראו” ←</p>
-            </button>
-            <button data-jump="series" class="text-right rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-teal-500/60 p-4 shadow-sm transition">
-              <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">סדרות פעילות</p>
-              <p class="text-2xl sm:text-3xl font-extrabold mt-1 text-teal-600 dark:text-teal-400">${sKpi.unwatched}</p>
-              <p class="text-[11px] text-slate-400 mt-1">${sKpi.watched} נצפו • התאמה ממוצעת ${sKpi.avgMatch}</p>
-            </button>
-            <button data-jump="books" class="text-right rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-teal-500/60 p-4 shadow-sm transition">
-              <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">ספרים פעילים</p>
-              <p class="text-2xl sm:text-3xl font-extrabold mt-1 text-amber-600 dark:text-amber-400">${bKpi.unwatched}</p>
-              <p class="text-[11px] text-slate-400 mt-1">${bKpi.watched} נקראו • התאמה ממוצעת ${bKpi.avgMatch}</p>
-            </button>
-            <button data-jump="movies" class="text-right rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-teal-500/60 p-4 shadow-sm transition">
-              <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">סרטים פעילים</p>
-              <p class="text-2xl sm:text-3xl font-extrabold mt-1 text-sky-600 dark:text-sky-400">${mKpi.unwatched}</p>
-              <p class="text-[11px] text-slate-400 mt-1">${mKpi.watched} נצפו • התאמה ממוצעת ${mKpi.avgMatch}</p>
-            </button>
+        <div class="space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            ${renderChipsRow([
+              ['all', `הכל (${sAct + bAct + mAct})`],
+              ['series', `סדרות (${sAct})`],
+              ['books', `ספרים (${bAct})`],
+              ['movies', `סרטים (${mAct})`]
+            ], 'data-dash-cat', state.dashCategory)}
           </div>
-
-          <div class="space-y-3">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <h2 class="text-lg sm:text-xl font-extrabold">${state.search.trim() ? 'תוצאות חיפוש ברשימה הפעילה' : 'ההתאמות הגבוהות ביותר שעוד לא ראית / קראת'}</h2>
-                <p class="text-xs text-slate-500 dark:text-slate-400">מוצגים ${topList.length} כותרים מתוך ${filtered.length} פעילים</p>
-              </div>
-              <div class="flex flex-wrap gap-1.5">
-                <button data-dash-cat="all" class="px-3 py-1.5 rounded-xl border text-xs font-bold transition ${chipCls(state.dashCategory === 'all')}">הכל</button>
-                <button data-dash-cat="series" class="px-3 py-1.5 rounded-xl border text-xs font-bold transition ${chipCls(state.dashCategory === 'series')}">סדרות</button>
-                <button data-dash-cat="books" class="px-3 py-1.5 rounded-xl border text-xs font-bold transition ${chipCls(state.dashCategory === 'books')}">ספרים</button>
-                <button data-dash-cat="movies" class="px-3 py-1.5 rounded-xl border text-xs font-bold transition ${chipCls(state.dashCategory === 'movies')}">סרטים</button>
-              </div>
-            </div>
-            <div class="relative">
-              <svg class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              <input id="searchInput" type="search" value="${escapeHtml(state.search)}" placeholder="חיפוש מהיר בסדרות, הספרים והסרטים הפעילים..."
-                class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 pr-9 pl-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
-            </div>
-          </div>
-
-          ${topList.length ? `
-            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-              ${topList.map(x => renderMediaCard(x.item, x.sheet, x.label, false)).join('')}
-            </div>
-          ` : `
-            <div class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-10 text-center text-slate-500">
-              לא נמצאו כותרים פעילים התואמים לחיפוש הנוכחי.
-            </div>
-          `}
+          ${filtered.length
+            ? posterGridHtml(filtered.map(x => renderPosterCard(x.item, x.sheet, x.label, false)).join(''))
+            : '<div class="rounded-2xl border border-dashed border-slate-300 dark:border-white/15 p-10 text-center text-sm text-slate-500">לא נמצאו כותרים התואמים לחיפוש.</div>'}
         </div>
       `;
     }
 
     function renderSeries() {
       const sheetName = 'סדרות';
-      const kpi = getKpis(sheetName);
-      let items = getItems(sheetName).filter(it => !it.watched && matchesSearch(it) && matchesPlatformFilter(it.platform, state.seriesPlatform));
-      items = sortItems(items, false);
-
-      const platforms = [
-        ['all', 'כל הפלטפורמות'],
-        ['netflix', 'Netflix Canada'],
-        ['apple', 'Apple TV+'],
-        ['disney', 'Disney+ Canada'],
-        ['crave', 'Crave / HBO'],
-        ['prime', 'Prime Video']
-      ];
-
+      const items = sortItems(getItems(sheetName).filter(it => !it.watched && matchesSearch(it) && matchesPlatformFilter(it.platform, state.seriesPlatform)), false);
       return `
-        <div class="space-y-5">
-          <div class="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h2 class="text-xl sm:text-2xl font-extrabold">סדרות ללוח הצפייה</h2>
-              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">פעילות: ${kpi.unwatched} • נצפו (בלשונית „נצפו / נקראו”): ${kpi.watched} • ממוצע התאמה ${kpi.avgMatch}</p>
-            </div>
-            <span class="text-xs font-semibold text-slate-500">מוצגות ${items.length} סדרות</span>
-          </div>
-
-          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-            ${platforms.map(([k, lbl]) => `
-              <button data-series-plat="${k}" class="shrink-0 px-3 py-1.5 rounded-xl border text-xs font-bold transition ${state.seriesPlatform === k ? 'bg-teal-600 text-white border-teal-600' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-teal-500'}">${lbl}</button>
-            `).join('')}
-          </div>
-
-          ${renderFilterBar('series')}
-
-          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-            ${items.length ? items.map(it => renderMediaCard(it, sheetName)).join('') : '<div class="col-span-full rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-10 text-center text-slate-500">אין סדרות פעילות התואמות לסינון שנבחר.</div>'}
-          </div>
+        <div class="space-y-3.5">
+          ${renderChipsRow([
+            ['all', `הכל (${getItems(sheetName).filter(i => !i.watched).length})`],
+            ['netflix', 'Netflix'],
+            ['apple', 'Apple TV+'],
+            ['disney', 'Disney+'],
+            ['crave', 'Crave'],
+            ['prime', 'Prime Video']
+          ], 'data-series-plat', state.seriesPlatform)}
+          ${items.length
+            ? posterGridHtml(items.map(it => renderPosterCard(it, sheetName)).join(''))
+            : '<div class="rounded-2xl border border-dashed border-slate-300 dark:border-white/15 p-10 text-center text-sm text-slate-500">אין סדרות פעילות התואמות לסינון.</div>'}
         </div>
       `;
     }
 
     function renderBooks() {
       const sheetName = 'ספרים';
-      const kpi = getKpis(sheetName);
-      let items = getItems(sheetName).filter(it => {
+      const items = sortItems(getItems(sheetName).filter(it => {
         if (it.watched || !matchesSearch(it)) return false;
         const flags = getBookFlags(it);
         if (state.booksFilter === 'hebrew_digital' && !flags.isHebrewDigital) return false;
         if (state.booksFilter === 'audible' && !flags.isAudible) return false;
         if (state.booksFilter === 'print_only' && !flags.isPrintOnly) return false;
         return true;
-      });
-      items = sortItems(items, true);
-
-      const filters = [
-        ['all', 'כל הספרים'],
-        ['hebrew_digital', 'זמין בעברית דיגיטלית'],
-        ['audible', 'זמין ב-Audible'],
-        ['print_only', 'מודפס בלבד']
-      ];
-
+      }), true);
       return `
-        <div class="space-y-5">
-          <div class="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h2 class="text-xl sm:text-2xl font-extrabold">ספרים לקריאה</h2>
-              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">פעילים: ${kpi.unwatched} • נקראו (בלשונית „נצפו / נקראו”): ${kpi.watched} • ממוצע התאמה ${kpi.avgMatch}</p>
-            </div>
-            <span class="text-xs font-semibold text-slate-500">מוצגים ${items.length} ספרים</span>
-          </div>
-
-          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-            ${filters.map(([k, lbl]) => {
-              const activeCls = k === 'print_only'
-                ? 'bg-amber-500 text-slate-950 border-amber-500'
-                : 'bg-teal-600 text-white border-teal-600';
-              return `
-                <button data-books-filter="${k}" class="shrink-0 px-3 py-1.5 rounded-xl border text-xs font-bold transition ${state.booksFilter === k ? activeCls : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-teal-500'}">${lbl}</button>
-              `;
-            }).join('')}
-          </div>
-
-          ${renderFilterBar('books')}
-
-          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-            ${items.length ? items.map(it => renderMediaCard(it, sheetName)).join('') : '<div class="col-span-full rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-10 text-center text-slate-500">אין ספרים פעילים התואמים לסינון שנבחר.</div>'}
-          </div>
+        <div class="space-y-3.5">
+          ${renderChipsRow([
+            ['all', `הכל (${getItems(sheetName).filter(i => !i.watched).length})`],
+            ['hebrew_digital', 'עברית דיגיטלית'],
+            ['audible', 'Audible'],
+            ['print_only', 'מודפס בלבד']
+          ], 'data-books-filter', state.booksFilter, 'print_only')}
+          ${items.length
+            ? posterGridHtml(items.map(it => renderPosterCard(it, sheetName)).join(''))
+            : '<div class="rounded-2xl border border-dashed border-slate-300 dark:border-white/15 p-10 text-center text-sm text-slate-500">אין ספרים פעילים התואמים לסינון.</div>'}
         </div>
       `;
     }
 
     function renderMovies() {
       const sheetName = 'סרטים';
-      const kpi = getKpis(sheetName);
-      let items = getItems(sheetName).filter(it => !it.watched && matchesSearch(it) && matchesPlatformFilter(it.platform, state.moviesPlatform));
-      items = sortItems(items, false);
-
-      const platforms = [
-        ['all', 'כל הפלטפורמות'],
-        ['netflix', 'Netflix Canada'],
-        ['prime', 'Prime Video'],
-        ['crave', 'Crave'],
-        ['apple', 'Apple TV']
-      ];
-
+      const items = sortItems(getItems(sheetName).filter(it => !it.watched && matchesSearch(it) && matchesPlatformFilter(it.platform, state.moviesPlatform)), false);
       return `
-        <div class="space-y-5">
-          <div class="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h2 class="text-xl sm:text-2xl font-extrabold">סרטים לצפייה</h2>
-              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">פעילים: ${kpi.unwatched} • נצפו (בלשונית „נצפו / נקראו”): ${kpi.watched} • ממוצע התאמה ${kpi.avgMatch}</p>
-            </div>
-            <span class="text-xs font-semibold text-slate-500">מוצגים ${items.length} סרטים</span>
-          </div>
-
-          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-            ${platforms.map(([k, lbl]) => `
-              <button data-movies-plat="${k}" class="shrink-0 px-3 py-1.5 rounded-xl border text-xs font-bold transition ${state.moviesPlatform === k ? 'bg-teal-600 text-white border-teal-600' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-teal-500'}">${lbl}</button>
-            `).join('')}
-          </div>
-
-          ${renderFilterBar('movies')}
-
-          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-            ${items.length ? items.map(it => renderMediaCard(it, sheetName)).join('') : '<div class="col-span-full rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-10 text-center text-slate-500">אין סרטים פעילים התואמים לסינון שנבחר.</div>'}
-          </div>
+        <div class="space-y-3.5">
+          ${renderChipsRow([
+            ['all', `הכל (${getItems(sheetName).filter(i => !i.watched).length})`],
+            ['netflix', 'Netflix'],
+            ['prime', 'Prime Video'],
+            ['crave', 'Crave'],
+            ['apple', 'Apple TV']
+          ], 'data-movies-plat', state.moviesPlatform)}
+          ${items.length
+            ? posterGridHtml(items.map(it => renderPosterCard(it, sheetName)).join(''))
+            : '<div class="rounded-2xl border border-dashed border-slate-300 dark:border-white/15 p-10 text-center text-sm text-slate-500">אין סרטים פעילים התואמים לסינון.</div>'}
         </div>
       `;
     }
@@ -1334,49 +1386,23 @@
       pushDone('סדרות', 'series', 'סדרה');
       pushDone('ספרים', 'books', 'ספר');
       pushDone('סרטים', 'movies', 'סרט');
-
       done.sort((a, b) => (Number(b.item.myRating) || -1) - (Number(a.item.myRating) || -1));
 
       const sCnt = getItems('סדרות').filter(i => i.watched).length;
       const bCnt = getItems('ספרים').filter(i => i.watched).length;
       const mCnt = getItems('סרטים').filter(i => i.watched).length;
 
-      const pillCls = (active) => active
-        ? 'bg-emerald-600 text-white border-emerald-600'
-        : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-emerald-500';
-
       return `
-        <div class="space-y-5">
-          <div class="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h2 class="text-xl sm:text-2xl font-extrabold">נצפו / נקראו</h2>
-              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">כל הכותרים שהושלמו — כאן ניתן לעדכן דירוג (מסונכרן לכיול) או להחזיר לרשימה הפעילה.</p>
-            </div>
-            <span class="text-xs font-semibold text-slate-500">מוצגים ${done.length} כותרים</span>
-          </div>
-
-          <div class="flex flex-wrap gap-2">
-            <button data-comp-cat="all" class="px-3 py-1.5 rounded-xl border text-xs font-bold transition ${pillCls(state.completedCategory === 'all')}">הכל (${sCnt + bCnt + mCnt})</button>
-            <button data-comp-cat="series" class="px-3 py-1.5 rounded-xl border text-xs font-bold transition ${pillCls(state.completedCategory === 'series')}">סדרות (${sCnt})</button>
-            <button data-comp-cat="books" class="px-3 py-1.5 rounded-xl border text-xs font-bold transition ${pillCls(state.completedCategory === 'books')}">ספרים (${bCnt})</button>
-            <button data-comp-cat="movies" class="px-3 py-1.5 rounded-xl border text-xs font-bold transition ${pillCls(state.completedCategory === 'movies')}">סרטים (${mCnt})</button>
-          </div>
-
-          <div class="relative">
-            <svg class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input id="searchInput" type="search" value="${escapeHtml(state.search)}" placeholder="חיפוש בכותרים שכבר ראית או קראת..."
-              class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 pr-9 pl-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
-          </div>
-
-          ${done.length ? `
-            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-              ${done.map(x => renderMediaCard(x.item, x.sheet, x.label, true)).join('')}
-            </div>
-          ` : `
-            <div class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-10 text-center text-slate-500">
-              עדיין אין כותרים בקטגוריה הזו. סמן כותר כנצפה/נקרא והוא יופיע כאן אוטומטית.
-            </div>
-          `}
+        <div class="space-y-3.5">
+          ${renderChipsRow([
+            ['all', `הכל (${sCnt + bCnt + mCnt})`],
+            ['series', `סדרות (${sCnt})`],
+            ['books', `ספרים (${bCnt})`],
+            ['movies', `סרטים (${mCnt})`]
+          ], 'data-comp-cat', state.completedCategory)}
+          ${done.length
+            ? posterGridHtml(done.map(x => renderPosterCard(x.item, x.sheet, x.label, true)).join(''))
+            : '<div class="rounded-2xl border border-dashed border-slate-300 dark:border-white/15 p-10 text-center text-sm text-slate-500">עדיין אין כותרים ב„נצפו / נקראו”.</div>'}
         </div>
       `;
     }
@@ -1384,46 +1410,39 @@
     function renderProfile() {
       const p = (state.data.tabs && state.data.tabs['פרופיל טעם וכיול']) || {};
       const appSync = p.appRatedSync || [];
-
       const avgWithExtra = (baseRefs, catName) => {
         const vals = (baseRefs || []).map(x => Number(x.rating)).filter(n => !isNaN(n) && n > 0);
         const extra = appSync.filter(x => x.category === catName && x.rating !== null).map(x => Number(x.rating));
         const all = vals.concat(extra);
-        return {
-          count: all.length,
-          avg: all.length ? (all.reduce((s, x) => s + x, 0) / all.length).toFixed(2) : '—'
-        };
+        return { count: all.length, avg: all.length ? (all.reduce((s, x) => s + x, 0) / all.length).toFixed(2) : '—' };
       };
-
       const sStat = avgWithExtra(p.seriesRefs, 'סדרות');
       const bStat = avgWithExtra(p.bookRefs, 'ספרים');
       const mStat = avgWithExtra(p.movieRefs, 'סרטים');
 
       const renderRefTable = (title, rows, metaLabel, metaKey) => `
-        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-sm">
-          <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-            <h3 class="text-sm sm:text-base font-extrabold">${escapeHtml(title)}</h3>
-            <span class="text-xs font-bold text-slate-500">${rows.length} כותרים</span>
+        <div class="rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-white/[0.04] overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-200/70 dark:border-white/[0.07] flex items-center justify-between">
+            <h3 class="text-sm font-extrabold">${escapeHtml(title)}</h3>
+            <span class="text-xs font-semibold text-slate-400">${rows.length}</span>
           </div>
           <div class="overflow-x-auto">
-            <table class="w-full text-right text-xs sm:text-sm">
-              <thead class="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400">
+            <table class="w-full text-right text-xs">
+              <thead class="text-slate-400 border-b border-slate-100 dark:border-white/[0.06]">
                 <tr>
-                  <th class="px-3 py-2.5 font-bold">#</th>
-                  <th class="px-3 py-2.5 font-bold">כותר</th>
-                  <th class="px-3 py-2.5 font-bold">${metaLabel}</th>
-                  <th class="px-3 py-2.5 font-bold">דירוג</th>
-                  <th class="px-3 py-2.5 font-bold">דרג</th>
+                  <th class="px-3 py-2 font-bold">כותר</th>
+                  <th class="px-3 py-2 font-bold">${metaLabel}</th>
+                  <th class="px-3 py-2 font-bold">ציון</th>
+                  <th class="px-3 py-2 font-bold">דרג</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+              <tbody class="divide-y divide-slate-100 dark:divide-white/[0.05]">
                 ${rows.map(r => `
-                  <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
-                    <td class="px-3 py-2 text-slate-400">${r.index ?? ''}</td>
-                    <td class="px-3 py-2 font-bold">${escapeHtml(r.title)}</td>
-                    <td class="px-3 py-2 text-slate-500 dark:text-slate-400">${escapeHtml(r[metaKey] || '')}</td>
-                    <td class="px-3 py-2"><span class="px-2 py-0.5 rounded-lg border text-xs font-extrabold ${matchScoreBadgeClass(r.rating)}">${r.rating ?? '—'}</span></td>
-                    <td class="px-3 py-2 whitespace-nowrap text-xs">${escapeHtml(r.tier || '')}</td>
+                  <tr>
+                    <td class="px-3 py-2.5 font-bold">${escapeHtml(r.title)}</td>
+                    <td class="px-3 py-2.5 text-slate-500 dark:text-slate-400">${escapeHtml(r[metaKey] || '')}</td>
+                    <td class="px-3 py-2.5 font-extrabold text-teal-600 dark:text-teal-300">${r.rating ?? '—'}</td>
+                    <td class="px-3 py-2.5 whitespace-nowrap">${escapeHtml(r.tier || '')}</td>
                   </tr>
                 `).join('')}
               </tbody>
@@ -1433,50 +1452,26 @@
       `;
 
       return `
-        <div class="space-y-6">
-          <div>
-            <h2 class="text-xl sm:text-2xl font-extrabold">פרופיל טעם וכיול</h2>
-            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">כותרי ייחוס (Tier S / A+ / A), ממוצעים משוקללים חיים ודירוגים שסונכרנו מהאפליקציה ללא פגיעה בנוסחאות הגיליון.</p>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm">
-              <p class="text-xs font-semibold text-slate-500">ממוצע סדרות מכוילות (${sStat.count})</p>
-              <p class="text-3xl font-extrabold text-teal-600 dark:text-teal-400 mt-1">${sStat.avg}</p>
+        <div class="space-y-5">
+          <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
+            <div class="rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-white/[0.04] p-3.5 text-center">
+              <p class="text-[11px] font-semibold text-slate-500">סדרות (${sStat.count})</p>
+              <p class="text-2xl font-extrabold text-teal-600 dark:text-teal-400 mt-0.5">${sStat.avg}</p>
             </div>
-            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm">
-              <p class="text-xs font-semibold text-slate-500">ממוצע ספרים מכוילים (${bStat.count})</p>
-              <p class="text-3xl font-extrabold text-amber-600 dark:text-amber-400 mt-1">${bStat.avg}</p>
+            <div class="rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-white/[0.04] p-3.5 text-center">
+              <p class="text-[11px] font-semibold text-slate-500">ספרים (${bStat.count})</p>
+              <p class="text-2xl font-extrabold text-amber-600 dark:text-amber-400 mt-0.5">${bStat.avg}</p>
             </div>
-            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm">
-              <p class="text-xs font-semibold text-slate-500">ממוצע סרטים מכוילים (${mStat.count})</p>
-              <p class="text-3xl font-extrabold text-sky-600 dark:text-sky-400 mt-1">${mStat.avg}</p>
+            <div class="rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-white/[0.04] p-3.5 text-center">
+              <p class="text-[11px] font-semibold text-slate-500">סרטים (${mStat.count})</p>
+              <p class="text-2xl font-extrabold text-sky-600 dark:text-sky-400 mt-0.5">${mStat.avg}</p>
             </div>
           </div>
 
-          ${appSync.length ? renderRefTable('כותרים שדורגו מהאפליקציה (סנכרון כיול חי)', appSync, 'קטגוריה', 'category') : ''}
-
-          ${(p.seriesRules || []).length ? `
-            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm space-y-3">
-              <h3 class="text-base font-extrabold">חוקי כיול מרכזיים (סדרות)</h3>
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                ${p.seriesRules.map(rule => `
-                  <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-3.5 space-y-1.5">
-                    <div class="flex items-center justify-between gap-2">
-                      <h4 class="text-sm font-extrabold">${escapeHtml(rule.topic)}</h4>
-                      <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-teal-500/15 text-teal-700 dark:text-teal-300 shrink-0">${escapeHtml(rule.impact)}</span>
-                    </div>
-                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed"><strong class="text-emerald-600 dark:text-emerald-400">מקפיץ:</strong> ${escapeHtml(rule.boost)}</p>
-                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed"><strong class="text-rose-600 dark:text-rose-400">מוריד:</strong> ${escapeHtml(rule.drop)}</p>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-          ` : ''}
-
-          ${renderRefTable('סדרות רפרנס מכוילות', p.seriesRefs || [], 'פלטפורמה בקנדה', 'platform')}
-          ${renderRefTable('ספרי רפרנס מכוילים', p.bookRefs || [], 'מחבר / מאפיינים', 'author')}
-          ${renderRefTable('סרטי רפרנס מכוילים', p.movieRefs || [], 'במאי / מאפיינים', 'director')}
+          ${appSync.length ? renderRefTable('דורגו מהאפליקציה (סנכרון כיול חי)', appSync, 'קטגוריה', 'category') : ''}
+          ${renderRefTable('סדרות רפרנס', p.seriesRefs || [], 'פלטפורמה', 'platform')}
+          ${renderRefTable('ספרי רפרנס', p.bookRefs || [], 'מחבר', 'author')}
+          ${renderRefTable('סרטי רפרנס', p.movieRefs || [], 'במאי', 'director')}
         </div>
       `;
     }
@@ -1484,18 +1479,16 @@
     function updateNavHighlights() {
       document.querySelectorAll('.nav-tab').forEach(btn => {
         const active = btn.dataset.tab === state.activeTab;
-        btn.className = `nav-tab px-2.5 py-1.5 rounded-lg text-sm font-semibold transition-all whitespace-nowrap ${
+        btn.className = `nav-tab px-3 py-1 rounded-full text-xs font-bold transition-all whitespace-nowrap ${
           active
             ? 'bg-white dark:bg-slate-800 text-teal-700 dark:text-teal-300 shadow-sm'
-            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
         }`;
       });
       document.querySelectorAll('.mobile-tab').forEach(btn => {
         const active = btn.dataset.tab === state.activeTab;
-        btn.className = `mobile-tab flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-[10px] font-semibold transition ${
-          active
-            ? 'text-teal-600 dark:text-teal-400 bg-teal-500/10'
-            : 'text-slate-500 dark:text-slate-400'
+        btn.className = `mobile-tab flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-[10px] font-bold transition ${
+          active ? 'text-teal-600 dark:text-teal-400' : 'text-slate-500 dark:text-slate-400'
         }`;
       });
     }
@@ -1503,107 +1496,29 @@
     function render() {
       updateNavHighlights();
       const container = document.getElementById('viewContainer');
-      const activeSearch = document.activeElement && document.activeElement.id === 'searchInput';
-      const cursorPos = activeSearch ? document.activeElement.selectionStart : null;
-
       if (state.activeTab === 'dashboard') container.innerHTML = renderDashboard();
       else if (state.activeTab === 'series') container.innerHTML = renderSeries();
       else if (state.activeTab === 'books') container.innerHTML = renderBooks();
       else if (state.activeTab === 'movies') container.innerHTML = renderMovies();
       else if (state.activeTab === 'completed') container.innerHTML = renderCompleted();
       else if (state.activeTab === 'profile') container.innerHTML = renderProfile();
-
       bindViewEvents();
-
-      if (activeSearch) {
-        const inp = document.getElementById('searchInput');
-        if (inp) {
-          inp.focus();
-          try { inp.setSelectionRange(cursorPos, cursorPos); } catch (_) {}
-        }
-      }
     }
 
     function bindViewEvents() {
-      const searchInput = document.getElementById('searchInput');
-      if (searchInput) {
-        searchInput.addEventListener('input', (e) => {
-          state.search = e.target.value;
-          render();
-        });
-      }
-
-      const sortSel = document.getElementById('sortBySelect');
-      if (sortSel) {
-        sortSel.addEventListener('change', (e) => {
-          state.sortBy = e.target.value;
-          render();
-        });
-      }
-
-      document.querySelectorAll('[data-jump]').forEach(el => {
-        el.addEventListener('click', () => {
-          state.activeTab = el.dataset.jump;
-          state.search = '';
-          render();
-        });
-      });
-
-      document.querySelectorAll('[data-dash-cat]').forEach(el => {
-        el.addEventListener('click', () => {
-          state.dashCategory = el.dataset.dashCat;
-          render();
-        });
-      });
-
-      document.querySelectorAll('[data-comp-cat]').forEach(el => {
-        el.addEventListener('click', () => {
-          state.completedCategory = el.dataset.compCat;
-          render();
-        });
-      });
-
-      document.querySelectorAll('[data-series-plat]').forEach(el => {
-        el.addEventListener('click', () => {
-          state.seriesPlatform = el.dataset.seriesPlat;
-          render();
-        });
-      });
-
-      document.querySelectorAll('[data-books-filter]').forEach(el => {
-        el.addEventListener('click', () => {
-          state.booksFilter = el.dataset.booksFilter;
-          render();
-        });
-      });
-
-      document.querySelectorAll('[data-movies-plat]').forEach(el => {
-        el.addEventListener('click', () => {
-          state.moviesPlatform = el.dataset.moviesPlat;
-          render();
-        });
-      });
-
-      document.querySelectorAll('[data-action="toggle"]').forEach(btn => {
-        btn.addEventListener('click', () => toggleWatched(btn.dataset.sheet, btn.dataset.row));
-      });
-
-      document.querySelectorAll('[data-action="rate"]').forEach(sel => {
-        sel.addEventListener('change', () => updateRating(sel.dataset.sheet, sel.dataset.row, sel.value));
-      });
+      document.querySelectorAll('[data-dash-cat]').forEach(el => el.addEventListener('click', () => { state.dashCategory = el.dataset.dashCat; render(); }));
+      document.querySelectorAll('[data-comp-cat]').forEach(el => el.addEventListener('click', () => { state.completedCategory = el.dataset.compCat; render(); }));
+      document.querySelectorAll('[data-series-plat]').forEach(el => el.addEventListener('click', () => { state.seriesPlatform = el.dataset.seriesPlat; render(); }));
+      document.querySelectorAll('[data-books-filter]').forEach(el => el.addEventListener('click', () => { state.booksFilter = el.dataset.booksFilter; render(); }));
+      document.querySelectorAll('[data-movies-plat]').forEach(el => el.addEventListener('click', () => { state.moviesPlatform = el.dataset.moviesPlat; render(); }));
+      document.querySelectorAll('[data-open-detail]').forEach(el => el.addEventListener('click', () => openDetailModal(el.dataset.sheet, el.dataset.row)));
     }
 
-    function openModal(id) {
-      document.getElementById(id).classList.remove('hidden');
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
-    }
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
     function syncAddFormFields() {
-      const tab = document.getElementById('addTab').value;
-      const isBook = tab === 'ספרים';
+      const isBook = document.getElementById('addTab').value === 'ספרים';
       document.getElementById('addMediaFields').classList.toggle('hidden', isBook);
       document.getElementById('addBookFields').classList.toggle('hidden', !isBook);
       checkAddDuplicate();
@@ -1613,10 +1528,7 @@
       const tab = document.getElementById('addTab').value;
       const titleNorm = normalizeTitle(document.getElementById('addTitle').value);
       const warn = document.getElementById('duplicateWarning');
-      if (!titleNorm) {
-        warn.classList.add('hidden');
-        return false;
-      }
+      if (!titleNorm) { warn.classList.add('hidden'); return false; }
       const exists = getItems(tab).some(it => normalizeTitle(it.title) === titleNorm);
       warn.classList.toggle('hidden', !exists);
       return exists;
@@ -1630,29 +1542,22 @@
       let pool = [];
       const pushFrom = (sheet, label, type) => {
         getItems(sheet).forEach(item => {
-          if (item.watched) return;
-          if ((Number(item.matchScore) || 0) < 8.5) return;
-
+          if (item.watched || (Number(item.matchScore) || 0) < 8.5) return;
           if (flt === 'audible' || flt === 'hebrew_digital') {
             if (type !== 'books') return;
             const flags = getBookFlags(item);
             if (flt === 'audible' && !flags.isAudible) return;
             if (flt === 'hebrew_digital' && !flags.isHebrewDigital) return;
           } else if (flt !== 'all') {
-            if (type === 'books') return;
-            if (!matchesPlatformFilter(item.platform, flt)) return;
+            if (type === 'books' || !matchesPlatformFilter(item.platform, flt)) return;
           }
-
           if (len === 'short') {
             const g = String(item.genre || '');
-            const isShort = type === 'movies' || g.includes('מיני-סדרה') || g.includes('נובלה');
-            if (!isShort) return;
+            if (!(type === 'movies' || g.includes('מיני-סדרה') || g.includes('נובלה'))) return;
           } else if (len === 'long') {
             const g = String(item.genre || '');
-            const isLong = type === 'books' || (!g.includes('מיני-סדרה') && type === 'series');
-            if (!isLong) return;
+            if (!(type === 'books' || (!g.includes('מיני-סדרה') && type === 'series'))) return;
           }
-
           pool.push({ item, sheet, label });
         });
       };
@@ -1661,11 +1566,10 @@
       if (cat === 'all' || cat === 'books') pushFrom('ספרים', 'ספר', 'books');
       if (cat === 'all' || cat === 'movies') pushFrom('סרטים', 'סרט', 'movies');
 
-      document.getElementById('pickerPoolInfo').textContent = `${pool.length} מועמדים פעילים מתאימים (התאמה ≥ 8.5)`;
-
+      document.getElementById('pickerPoolInfo').textContent = `${pool.length} מועמדים`;
       const resultsEl = document.getElementById('pickerResults');
       if (!pool.length) {
-        resultsEl.innerHTML = '<div class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-8 text-center text-sm text-slate-500">אין כותרים פנויים העונים לסינון הזה. נסה להרחיב את הפילטרים.</div>';
+        resultsEl.innerHTML = '<div class="rounded-2xl border border-dashed border-slate-300 dark:border-white/15 p-8 text-center text-sm text-slate-500">אין מועמדים מתאימים.</div>';
         return;
       }
 
@@ -1676,19 +1580,26 @@
       const picks = pool.slice(0, Math.min(3, pool.length));
 
       resultsEl.innerHTML = picks.map(({ item, sheet, label }) => `
-        <div class="rounded-2xl border border-teal-500/30 bg-teal-500/5 p-4 flex items-start gap-3">
-          ${renderThumb(item, sheet)}
-          <div class="min-w-0 flex-1 space-y-1.5">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-teal-600 text-white">${label}</span>
-              <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold border ${matchScoreBadgeClass(item.matchScore)}">התאמה ${Number(item.matchScore).toFixed(1)}</span>
+        <button type="button" data-pick-sheet="${escapeHtml(sheet)}" data-pick-row="${item.row}"
+          class="w-full text-right rounded-2xl border border-teal-500/25 bg-teal-500/[0.06] hover:bg-teal-500/10 p-3 flex items-start gap-3 transition">
+          <div class="w-16 aspect-[2/3] rounded-xl overflow-hidden shrink-0 shadow-sm">${renderPosterVisual(item, sheet, false)}</div>
+          <div class="min-w-0 flex-1 space-y-1">
+            <div class="flex items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-600 text-white">${label}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-black/10 dark:bg-white/10">התאמה ${Number(item.matchScore).toFixed(1)}</span>
             </div>
-            <h3 class="text-base font-extrabold">${escapeHtml(item.title)}</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(item.genre)}</p>
-            ${item.whyFits ? `<p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${escapeHtml(item.whyFits)}</p>` : ''}
+            <h3 class="text-sm font-extrabold">${escapeHtml(item.title)}</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">${escapeHtml(item.whyFits || item.genre)}</p>
           </div>
-        </div>
+        </button>
       `).join('');
+
+      resultsEl.querySelectorAll('[data-pick-sheet]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          closeModal('pickerModal');
+          openDetailModal(btn.dataset.pickSheet, btn.dataset.pickRow);
+        });
+      });
     }
 
     function init() {
@@ -1712,7 +1623,6 @@
       document.querySelectorAll('[data-tab]').forEach(btn => {
         btn.addEventListener('click', () => {
           state.activeTab = btn.dataset.tab;
-          state.search = '';
           render();
           window.scrollTo({ top: 0, behavior: 'smooth' });
         });
@@ -1720,17 +1630,34 @@
 
       document.getElementById('brandHomeBtn').addEventListener('click', () => {
         state.activeTab = 'dashboard';
-        state.search = '';
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      document.getElementById('toggleSearchBtn').addEventListener('click', () => {
+        state.searchOpen = !state.searchOpen;
+        const wrap = document.getElementById('searchBarWrap');
+        wrap.classList.toggle('hidden', !state.searchOpen);
+        if (state.searchOpen) document.getElementById('globalSearchInput').focus();
+      });
+
+      document.getElementById('globalSearchInput').addEventListener('input', (e) => {
+        state.search = e.target.value;
+        render();
+      });
+
+      document.getElementById('globalSortSelect').addEventListener('change', (e) => {
+        state.sortBy = e.target.value;
         render();
       });
 
       document.getElementById('themeToggleBtn').addEventListener('click', toggleTheme);
+      document.getElementById('settingsThemeBtn').addEventListener('click', toggleTheme);
       document.getElementById('refreshBtn').addEventListener('click', () => {
         if (state.apiUrl) fetchLiveData();
-        else showToast('כדי לרענן מגוגל שיטס, הגדר כתובת Apps Script בהגדרות.', 'info');
+        else showToast('חבר כתובת Apps Script בהגדרות כדי לרענן.', 'info');
       });
 
-      // Rate modal events
       document.getElementById('rateSlider').addEventListener('input', (e) => {
         const val = Number(e.target.value);
         if (state.pendingRating) state.pendingRating.value = val;
@@ -1744,28 +1671,17 @@
         state.pendingRating = null;
         await updateRating(sheetName, row, value);
       });
-      document.getElementById('rateSkipBtn').addEventListener('click', () => {
-        closeModal('rateModal');
-        state.pendingRating = null;
-      });
-      document.getElementById('rateSkipXBtn').addEventListener('click', () => {
-        closeModal('rateModal');
-        state.pendingRating = null;
-      });
+      document.getElementById('rateSkipBtn').addEventListener('click', () => { closeModal('rateModal'); state.pendingRating = null; });
+      document.getElementById('rateSkipXBtn').addEventListener('click', () => { closeModal('rateModal'); state.pendingRating = null; });
 
-      document.getElementById('openPickerBtn').addEventListener('click', () => {
-        openModal('pickerModal');
-        runPicker();
-      });
+      document.getElementById('openPickerBtn').addEventListener('click', () => { openModal('pickerModal'); runPicker(); });
       document.getElementById('rerollPickerBtn').addEventListener('click', runPicker);
       document.getElementById('pickerCategory').addEventListener('change', runPicker);
       document.getElementById('pickerFilter').addEventListener('change', runPicker);
       document.getElementById('pickerLength').addEventListener('change', runPicker);
 
       document.getElementById('openAddBtn').addEventListener('click', () => {
-        if (TAB_TO_SHEET[state.activeTab]) {
-          document.getElementById('addTab').value = TAB_TO_SHEET[state.activeTab];
-        }
+        if (TAB_TO_SHEET[state.activeTab]) document.getElementById('addTab').value = TAB_TO_SHEET[state.activeTab];
         syncAddFormFields();
         openModal('addModal');
       });
@@ -1775,13 +1691,21 @@
         document.getElementById('settingsApiSecret').value = state.apiSecret;
         document.getElementById('settingsStatus').classList.add('hidden');
         document.getElementById('tmdbLog').classList.add('hidden');
+        document.getElementById('bookCoversLog').classList.add('hidden');
         updateTmdbSettingsUI();
         openModal('settingsModal');
       };
       document.getElementById('openSettingsBtn').addEventListener('click', openSettings);
       document.getElementById('bannerSettingsBtn').addEventListener('click', openSettings);
       document.getElementById('fetchTmdbBatchBtn').addEventListener('click', runTmdbBatch);
+      document.getElementById('fetchBookCoversBtn').addEventListener('click', runBookCoversBatch);
 
+      // Click backdrop to close modals cleanly
+      ['detailModal', 'addModal', 'pickerModal', 'settingsModal'].forEach(id => {
+        document.getElementById(id).addEventListener('click', (e) => {
+          if (e.target.id === id) closeModal(id);
+        });
+      });
       document.querySelectorAll('[data-close]').forEach(btn => {
         btn.addEventListener('click', () => closeModal(btn.dataset.close));
       });
@@ -1793,10 +1717,7 @@
         const tab = document.getElementById('addTab').value;
         const title = document.getElementById('addTitle').value.trim();
         if (!title) return;
-        if (checkAddDuplicate()) {
-          showToast('לא ניתן להוסיף: הכותר כבר קיים בלשונית הזו.', 'warn');
-          return;
-        }
+        if (checkAddDuplicate()) { showToast('הכותר כבר קיים בלשונית הזו.', 'warn'); return; }
 
         const isBook = tab === 'ספרים';
         const matchRaw = document.getElementById('addMatch').value;
@@ -1811,7 +1732,6 @@
           source: document.getElementById('addSource').value.trim() || 'הוספה ידנית מהאפליקציה',
           notes: document.getElementById('addNotes').value.trim()
         };
-
         if (isBook) {
           newItem.goodreads = document.getElementById('addGoodreads').value.trim();
           newItem.englishLevel = document.getElementById('addEnglish').value.trim();
@@ -1839,7 +1759,7 @@
           closeModal('addModal');
           updateSyncUI();
           render();
-          showToast(res.localOnly ? `נוסף מקומית: ${title}` : `נוסף לגיליון "${tab}" (שורה ${nextRow})!`, 'success');
+          showToast(res.localOnly ? `נוסף מקומית: ${title}` : `נוסף לגיליון "${tab}"!`, 'success');
         } catch (err) {
           showToast('שגיאה בהוספה: ' + err.message, 'error');
         } finally {
@@ -1852,10 +1772,9 @@
         const url = document.getElementById('settingsApiUrl').value.trim();
         const secret = document.getElementById('settingsApiSecret').value.trim();
         const statusEl = document.getElementById('settingsStatus');
-
         if (!url) {
           statusEl.className = 'rounded-xl px-3 py-2 text-xs font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300';
-          statusEl.textContent = 'יש להדביק כתובת Web App תקינה (https://script.google.com/...).';
+          statusEl.textContent = 'יש להדביק כתובת Web App תקינה.';
           return;
         }
         state.apiUrl = url;
@@ -1863,14 +1782,14 @@
         safeStorageSet(STORAGE_KEYS.API_URL, url);
         safeStorageSet(STORAGE_KEYS.API_SECRET, secret);
         statusEl.className = 'rounded-xl px-3 py-2 text-xs font-semibold bg-teal-500/15 text-teal-700 dark:text-teal-300';
-        statusEl.textContent = 'בודק חיבור ומסנכרן נתונים...';
+        statusEl.textContent = 'מתחבר ומסנכרן...';
         await fetchLiveData();
         if (state.mode === 'live') {
           statusEl.className = 'rounded-xl px-3 py-2 text-xs font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300';
-          statusEl.textContent = 'מחובר! הנתונים נטענו ישירות מהגיליון שלך.';
+          statusEl.textContent = 'מחובר! הנתונים נטענו ישירות מהגיליון.';
         } else {
           statusEl.className = 'rounded-xl px-3 py-2 text-xs font-semibold bg-rose-500/15 text-rose-700 dark:text-rose-300';
-          statusEl.textContent = 'לא הצלחנו להתחבר. בדוק שהפריסה היא "Anyone" ושהכתובת מסתיימת ב-/exec.';
+          statusEl.textContent = 'החיבור נכשל — בדוק את כתובת ה-/exec והגדרת Anyone.';
         }
       });
 
@@ -1886,15 +1805,13 @@
         updateSyncUI();
         render();
         closeModal('settingsModal');
-        showToast('חזרנו לסנאפשוט המקורי מהגיליון.', 'info');
+        showToast('חזרנו לסנאפשוט המקורי.', 'info');
       });
 
       updateSyncUI();
       render();
 
-      if (state.apiUrl) {
-        fetchLiveData();
-      }
+      if (state.apiUrl) fetchLiveData();
 
       if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
