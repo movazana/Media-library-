@@ -1,0 +1,1891 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="הספרייה שלי" />
+  <title>ספריית המלצות | סדרות, ספרים וסרטים</title>
+  <link rel="manifest" href="./manifest.json" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Heebo', 'Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Arial', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Heebo', 'Inter', system-ui, -apple-system, sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .glass {
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .card-enter {
+      animation: fadeUp 0.22s ease-out both;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.55); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 pb-24 md:pb-10">
+
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-30 glass bg-white/85 dark:bg-slate-950/85 border-b border-slate-200/80 dark:border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- Brand & Sync Status -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="brandHomeBtn" type="button" class="flex items-center gap-2.5 text-right shrink-0 focus:outline-none">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-600 to-slate-800 flex items-center justify-center shadow-sm text-white shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="4" width="20" height="14" rx="2.5"></rect>
+              <polygon points="10 8.5 15.5 11 10 13.5 10 8.5" fill="currentColor"></polygon>
+              <line x1="7" y1="21" x2="17" y2="21"></line>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight leading-tight truncate">ספריית ההמלצות</h1>
+            <div class="flex items-center gap-1.5">
+              <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+              <span id="syncLabel" class="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">תמונת מצב מהגיליון</span>
+            </div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Desktop Tabs -->
+      <nav class="hidden md:flex items-center gap-1 bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-800" aria-label="ניווט ראשי">
+        <button data-tab="dashboard" class="nav-tab px-2.5 py-1.5 rounded-lg text-sm font-semibold transition-all whitespace-nowrap">לוח בקרה</button>
+        <button data-tab="series" class="nav-tab px-2.5 py-1.5 rounded-lg text-sm font-semibold transition-all whitespace-nowrap">סדרות</button>
+        <button data-tab="books" class="nav-tab px-2.5 py-1.5 rounded-lg text-sm font-semibold transition-all whitespace-nowrap">ספרים</button>
+        <button data-tab="movies" class="nav-tab px-2.5 py-1.5 rounded-lg text-sm font-semibold transition-all whitespace-nowrap">סרטים</button>
+        <button data-tab="completed" class="nav-tab px-2.5 py-1.5 rounded-lg text-sm font-semibold transition-all whitespace-nowrap">
+          נצפו / נקראו <span id="completedBadgeDesktop" class="mr-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">0</span>
+        </button>
+        <button data-tab="profile" class="nav-tab px-2.5 py-1.5 rounded-lg text-sm font-semibold transition-all whitespace-nowrap">פרופיל טעם</button>
+      </nav>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="openPickerBtn" type="button" title="מה לראות או לקרוא עכשיו?"
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/>
+          </svg>
+          <span class="hidden sm:inline">מה עכשיו?</span>
+        </button>
+
+        <button id="openAddBtn" type="button" title="הוספת כותר חדש"
+          class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:opacity-90 text-xs sm:text-sm font-semibold transition active:scale-95">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span class="hidden lg:inline">הוספה</span>
+        </button>
+
+        <button id="themeToggleBtn" type="button" title="החלף מצב תצוגה כהה/בהיר"
+          class="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <svg class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+          <svg class="w-4 h-4 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <button id="refreshBtn" type="button" title="רענן נתונים מהגיליון"
+          class="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <svg id="refreshIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+            <polyline points="21 3 21 9 15 9"></polyline>
+          </svg>
+        </button>
+
+        <button id="openSettingsBtn" type="button" title="הגדרות חיבור לגיליון ו-TMDB"
+          class="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-5 space-y-6">
+    <!-- Connection Notice Banner (shown in snapshot/demo mode) -->
+    <div id="demoBanner" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm">
+      <div class="flex items-start sm:items-center gap-2.5">
+        <span class="mt-0.5 sm:mt-0 inline-flex w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
+        <p class="text-slate-700 dark:text-amber-100/90 leading-snug">
+          מוצג <strong>סנאפשוט אמיתי</strong> של הגיליון שלך. חבר את כתובת ה-Web App של Apps Script בהגדרות כדי לשמור שינויים, לסנכרן כיול ולשלוף פוסטרים מ-TMDB.
+        </p>
+      </div>
+      <button id="bannerSettingsBtn" type="button" class="self-start sm:self-center shrink-0 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition">
+        חיבור לגיליון
+      </button>
+    </div>
+
+    <!-- Active View Container -->
+    <section id="viewContainer"></section>
+  </main>
+
+  <!-- Mobile Bottom Navigation (6 compact tabs) -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 glass bg-white/90 dark:bg-slate-950/90 border-t border-slate-200 dark:border-slate-800 px-1 pb-[env(safe-area-inset-bottom)]">
+    <div class="grid grid-cols-6 gap-0.5 py-1.5">
+      <button data-tab="dashboard" class="mobile-tab flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-[10px] font-semibold transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>ראשי</span>
+      </button>
+      <button data-tab="series" class="mobile-tab flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-[10px] font-semibold transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/></svg>
+        <span>סדרות</span>
+      </button>
+      <button data-tab="books" class="mobile-tab flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-[10px] font-semibold transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span>ספרים</span>
+      </button>
+      <button data-tab="movies" class="mobile-tab flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-[10px] font-semibold transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="7" y1="4" x2="7" y2="20"/><line x1="17" y1="4" x2="17" y2="20"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
+        <span>סרטים</span>
+      </button>
+      <button data-tab="completed" class="mobile-tab flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-[10px] font-semibold transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+        <span>הושלמו</span>
+      </button>
+      <button data-tab="profile" class="mobile-tab flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-[10px] font-semibold transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        <span>פרופיל</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-20 md:bottom-6 left-4 right-4 sm:left-6 sm:right-auto z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- Modal: Quick Auto-Rating Prompt (opens when marking watched/read) -->
+  <div id="rateModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/65 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl w-full max-w-md shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-extrabold">איך היה? דרג 1–10</h2>
+          <p id="rateModalTitle" class="text-xs font-semibold text-teal-600 dark:text-teal-400 truncate max-w-[280px]"></p>
+        </div>
+        <button id="rateSkipXBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+          הכותר עבר אוטומטית ללשונית <strong>„נצפו / נקראו”</strong>. בחר ציון כדי לעדכן את עמודה E ולסנכרן גם את <strong>פרופיל הטעם והכיול</strong>:
+        </p>
+
+        <!-- Quick integer tap buttons 1-10 -->
+        <div id="rateQuickButtons" class="grid grid-cols-5 gap-2"></div>
+
+        <!-- Fine-tune .5 selector -->
+        <div class="flex items-center justify-between gap-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5">
+          <span class="text-xs font-bold text-slate-600 dark:text-slate-300">דיוק חצי נקודה:</span>
+          <div class="flex items-center gap-2">
+            <input id="rateSlider" type="range" min="1" max="10" step="0.5" value="8.5" class="w-32 accent-teal-600" />
+            <span id="rateSelectedDisplay" class="w-10 text-center text-sm font-extrabold text-teal-600 dark:text-teal-400">8.5</span>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button id="rateSkipBtn" type="button" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+            דלג לעת עתה
+          </button>
+          <button id="rateSaveBtn" type="button" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-sm font-bold shadow-sm transition active:scale-95">
+            שמור דירוג
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Add New Item -->
+  <div id="addModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="sticky top-0 bg-white/95 dark:bg-slate-900/95 px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h2 class="text-lg font-extrabold">הוספת כותר חדש</h2>
+        <button data-close="addModal" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">✕</button>
+      </div>
+      <form id="addForm" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">קטגוריה / לשונית בגיליון</label>
+          <select id="addTab" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500">
+            <option value="סדרות">סדרות</option>
+            <option value="ספרים">ספרים</option>
+            <option value="סרטים">סרטים</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">שם הכותר *</label>
+          <input id="addTitle" required placeholder="למשל: Severance או Project Hail Mary"
+            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          <p id="duplicateWarning" class="hidden mt-1.5 text-xs font-semibold text-rose-500">הכותר הזה כבר קיים בלשונית שנבחרה.</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">סוג / ז'אנר</label>
+          <input id="addGenre" placeholder="למשל: מדע בדיוני / מתח פסיכולוגי"
+            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">דירוג התאמה (1–10)</label>
+            <input id="addMatch" type="number" step="0.5" min="1" max="10" placeholder="9.0"
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">הדירוג שלי (1–10)</label>
+            <input id="addRating" type="number" step="0.5" min="1" max="10" placeholder="אופציונלי"
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+        </div>
+
+        <div id="addMediaFields" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">ציון Rotten Tomatoes (%)</label>
+              <input id="addRT" type="number" min="0" max="100" placeholder="למשל 92"
+                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">זמינות בקנדה</label>
+              <input id="addPlatform" placeholder="Netflix / Apple TV+ / Crave..."
+                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">אם מוגדר <code>TMDB_API_KEY</code> ב-Apps Script, הפוסטר יישלף ויישמר אוטומטית בגיליון.</p>
+        </div>
+
+        <div id="addBookFields" class="hidden space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">ציון Goodreads</label>
+              <input id="addGoodreads" placeholder="למשל 4.35 / 5"
+                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">רמת קושי באנגלית</label>
+              <input id="addEnglish" placeholder="קלה-בינונית / קולחת"
+                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">זמינות בעברית / אפליקציות</label>
+            <input id="addHebrew" placeholder="למשל: זמין דיגיטלית ב-e-vrit / מודפס בלבד / לא תורגם"
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">זמינות ב-Audible</label>
+            <input id="addAudible" placeholder="כן (Audible.ca)"
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">למה זה מתאים לי</label>
+          <textarea id="addWhy" rows="2" placeholder="הסבר קצר על החיבור לטעם האישי..."
+            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">מקור ההמלצה</label>
+            <input id="addSource" placeholder="חבר / מאמר / פודקאסט"
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">הערות</label>
+            <input id="addNotes" placeholder="הערה נוספת"
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+        </div>
+
+        <label class="flex items-center gap-2 text-sm font-medium cursor-pointer">
+          <input id="addWatched" type="checkbox" class="w-4 h-4 accent-teal-600 rounded" />
+          <span>כבר נצפה / נקרא</span>
+        </label>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button data-close="addModal" type="button" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">ביטול</button>
+          <button id="addSubmitBtn" type="submit" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-sm font-bold shadow-sm transition">שמור כותר</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: What to watch / read now? -->
+  <div id="pickerModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="sticky top-0 bg-white/95 dark:bg-slate-900/95 px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-extrabold">מה לראות או לקרוא עכשיו?</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">הגרלה חכמה של 1–3 כותרים פעילים שלא נצפו/נקראו עם ציון התאמה ≥ 8.5</p>
+        </div>
+        <button data-close="pickerModal" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">קטגוריה</label>
+            <select id="pickerCategory" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-semibold">
+              <option value="all">הכל (סדרות + ספרים + סרטים)</option>
+              <option value="series">סדרות בלבד</option>
+              <option value="books">ספרים בלבד</option>
+              <option value="movies">סרטים בלבד</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">פלטפורמה / פורמט</label>
+            <select id="pickerFilter" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-semibold">
+              <option value="all">כל הפלטפורמות</option>
+              <option value="netflix">Netflix Canada</option>
+              <option value="apple">Apple TV+</option>
+              <option value="disney">Disney+ Canada</option>
+              <option value="crave">Crave / HBO</option>
+              <option value="prime">Prime Video</option>
+              <option value="audible">Audible (ספרים)</option>
+              <option value="hebrew_digital">עברית דיגיטלית (ספרים)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">משך / פורמט</label>
+            <select id="pickerLength" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-semibold">
+              <option value="all">כל אורך</option>
+              <option value="short">קצר / ערב אחד (סרט או מיני-סדרה)</option>
+              <option value="long">מסע ארוך (עונות מרובות / ספר)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <span id="pickerPoolInfo" class="text-xs text-slate-500 dark:text-slate-400"></span>
+          <button id="rerollPickerBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-sm font-bold transition active:scale-95">
+            <span>הגרל הצעות חדשות</span>
+          </button>
+        </div>
+
+        <div id="pickerResults" class="space-y-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Settings + TMDB Backfill -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h2 class="text-lg font-extrabold">הגדרות סנכרון ו-TMDB</h2>
+        <button data-close="settingsModal" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+          לאחר פריסת הקובץ <code>Code.gs</code> כ-Web App ב-Google Apps Script, הדבק כאן את הכתובת שהתקבלה. ההגדרות נשמרות מקומית בדפדפן שלך בלבד.
+        </p>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">Apps Script Web App URL</label>
+          <input id="settingsApiUrl" type="url" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec"
+            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">מפתח API_SECRET (אופציונלי)</label>
+          <input id="settingsApiSecret" type="password" dir="ltr" placeholder="רק אם הגדרת API_SECRET ב-Script Properties"
+            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+
+        <!-- TMDB Poster Lazy Backfill Card -->
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/50 p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-xs font-extrabold">פוסטרים מ-TMDB (נשמר בעמודה G בגיליון)</h3>
+            <span id="tmdbStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">טרם נבדק</span>
+          </div>
+          <p class="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+            המפתח <code>TMDB_API_KEY</code> נשמר רק בתוך <strong>Apps Script → Project Settings → Script Properties</strong> (לא בדפדפן). הפוסטרים נשלפים במנות של 5 ונשמרים לצמיתות בגיליון.
+          </p>
+          <div class="flex items-center justify-between gap-2">
+            <span id="tmdbMissingCount" class="text-[11px] font-semibold text-slate-500"></span>
+            <button id="fetchTmdbBatchBtn" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition active:scale-95">
+              שלוף פוסטרים מ-TMDB
+            </button>
+          </div>
+          <div id="tmdbLog" class="hidden text-[11px] rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-slate-600 dark:text-slate-300"></div>
+        </div>
+
+        <div class="rounded-xl bg-slate-100 dark:bg-slate-800/70 p-3 text-xs flex items-center justify-between gap-2">
+          <span class="text-slate-600 dark:text-slate-300">קישור ישיר לגיליון Google Sheets:</span>
+          <a href="https://docs.google.com/spreadsheets/d/1uhHCUxVOKwNuUQmopJJFXW9JoyDErtvK5YsWJXoib_4/edit" target="_blank" rel="noopener"
+             class="font-bold text-teal-600 dark:text-teal-400 hover:underline whitespace-nowrap">פתח גיליון ↗</a>
+        </div>
+
+        <div id="settingsStatus" class="hidden rounded-xl px-3 py-2 text-xs font-semibold"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+          <button id="resetDemoBtn" type="button" class="px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+            חזור לסנאפשוט הדגמה
+          </button>
+          <div class="flex items-center gap-2">
+            <button data-close="settingsModal" type="button" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">סגור</button>
+            <button id="saveSettingsBtn" type="button" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-sm font-bold transition">שמור וסנכרן</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./config.js"></script>
+  <script>
+    window.MEDIA_LIBRARY_CONFIG = window.MEDIA_LIBRARY_CONFIG || {
+      API_URL: "",
+      API_SECRET: "",
+      SHEET_URL: "https://docs.google.com/spreadsheets/d/1uhHCUxVOKwNuUQmopJJFXW9JoyDErtvK5YsWJXoib_4/edit"
+    };
+  </script>
+
+  <script>
+    const SEED_DATA = {"updatedAt":"2026-12-20T20:05:15Z","tabs":{"סדרות":{"name":"סדרות","items":[{"row":6,"watched":false,"title":"Bodies (2023)","genre":"מדע בדיוני / מתח / מסע בזמן (מיני-סדרה, 8 פרקים)","matchScore":9.0,"myRating":null,"rottenTomatoes":82,"posterUrl":"","whyFits":"תעלומת רצח חוצת זמנים (1890, 1941, 2023, 2053) עם פרדוקסים של מסע בזמן ופיזיקה קוונטית (סינגולריות עירומה) – בול למבנה חשיבה אנליטי ואהבה למד\"ב חכם שמחבר חלקי פאזל.","platform":"Netflix Canada","source":"Collider – 7 Sci-Fi Miniseries You Can Binge in One Sitting","notes":"קצב מהיר, סיפור סגור לגמרי בעונה אחת; מתאים בול לאובססיית פאזל מסע בזמן כמו ב-Dark (10/10). משחקת שם גם שירה האס."},{"row":7,"watched":false,"title":"Maniac (2018)","genre":"מדע בדיוני פסיכולוגי / דרמה קומית אפלה (מיני-סדרה, 10 פרקים)","matchScore":8.0,"myRating":null,"rottenTomatoes":84,"posterUrl":"","whyFits":"ניסוי תרופתי מבוסס AI שצולל לתוך נפש האדם, טראומות ותת-מודע דרך עולמות הזיה רטרו-עתידניים. מתאים לחיבור שלך למדע, פסיכולוגיה ו-AI (אמה סטון וג'ונה היל בשיאם).","platform":"Netflix Canada","source":"Collider – 7 Sci-Fi Miniseries You Can Binge in One Sitting","notes":"רעיון מעולה, אבל עלול להרגיש קצת 'מאוהב בטריקים של עצמו' או סוריאליסטי מדי (בדומה להערה על עונה 2 של Severance)"},{"row":8,"watched":false,"title":"Station Eleven (2021)","genre":"מדע בדיוני פוסט-אפוקליפטי / דרמה (מיני-סדרה, 10 פרקים)","matchScore":7.5,"myRating":null,"rottenTomatoes":98,"posterUrl":"","whyFits":"מבוסס על ספר עטור פרסים; עוסק בהתמודדות אנושית, זיכרון ובנייה מחדש של תרבות אחרי מגפה עולמית, בלי הקלישאות הרגילות של זומבים ואלימות. יותר פיוטי ואיטי, אבל כתיבה ברמה גבוהה מאוד.","platform":"הוסר מ-Crave ומ-CBC Gem בקנדה (זמין לרכישה דיגיטלית ב-Apple TV / Prime Video Store)","source":"Collider – 7 Sci-Fi Miniseries You Can Binge in One Sitting","notes":"כתיבה עילית, אבל קצב איטי ופיוטי שעלול להרגיש מתיש לעיתים (לא אקשן/מד\"ב קשיח)"},{"row":9,"watched":false,"title":"Tales from the Loop (2020)","genre":"מדע בדיוני פילוסופי / אנתולוגיה (8 פרקים)","matchScore":6.5,"myRating":null,"rottenTomatoes":86,"posterUrl":"","whyFits":"מבוסס על ציורי המד\"ב של סימון סטאלנהג – עיירה שנבנתה מעל מאיץ חלקיקים תת-קרקעי (\"הלולאה\") שיוצר אנומליות בזמן ובפיזיקה. רעיונות מדעיים יפים, אבל הקצב מאוד איטי, מהורהר ומלנכולי – מתאים רק אם בא לך משהו רגוע ולא אקשן.","platform":"Amazon Prime Video Canada","source":"Collider – 7 Sci-Fi Miniseries You Can Binge in One Sitting","notes":"איטי ומלנכולי מאוד – כנראה יהיה מתיש מדי עבורך למרות הרעיונות הפיזיקליים"},{"row":10,"watched":false,"title":"Black Mirror","genre":"אנתולוגיית מד\"ב / טכנולוגיה ו-AI / דיסטופיה","matchScore":8.5,"myRating":null,"rottenTomatoes":83,"posterUrl":"","whyFits":"מד\"ב טכנולוגי חד על AI, תודעה דיגיטלית וטבע האדם (כמו Pantheon ו-Mr. Robot). מאחר שזו אנתולוגיה ואיכות הפרקים משתנה (כמו שציינת ב-Love, Death & Robots), מומלץ להתחיל בפרקי השיא (למשל White Christmas, San Junipero, USS Callister, Hang the DJ, Entire History of You).","platform":"Netflix Canada","source":"שאלון כיול טעם (Gemini)","notes":"כל פרק הוא סיפור עצמאי לחלוטין – אפשר לדלג חופשי על פרקים חלשים."},{"row":11,"watched":false,"title":"From","genre":"מדע בדיוני / אימה / מסתורין (Puzzle Box, 4 עונות + עונה 5 סופית ב-2027)","matchScore":8.5,"myRating":null,"rottenTomatoes":96,"posterUrl":"","whyFits":"מהיוצרים של Lost – עיירה סגורה שאי אפשר לצאת ממנה עם תעלומה מסתעפת וכללים נוקשים (יושב חזק על משבצת הפאזל של Dark ו-Silo). עם זאת, מדובר בסדרת אימה/מתח שמושכת את המסתורין על פני 5 עונות, מה שעלול להרגיש לפעמים כמו מריחת קצב או התאהבות בטריקים (בדומה להערה שלך על Severance).","platform":"Paramount+ Canada (עונות 1-4); עונות 1-3 עלו גם ל-Netflix Canada (מאוקטובר 2026)","source":"כתבת המלצות מד\"ב (From / Farscape)","notes":"עונה 5 והאחרונה כבר סיימה צילומים ומתוכננת ל-2027 – כך שיהיה סוף סגור."},{"row":12,"watched":false,"title":"Farscape","genre":"אופרת חלל / מד\"ב קלאסי (4 עונות + מיני-סדרה מסכמת, 1999-2004)","matchScore":7.0,"myRating":null,"rottenTomatoes":90,"posterUrl":"","whyFits":"קאלט מד\"ב אהוב על אסטרונאוט שנשאב לחור תולעת ונקלע לספינת אסירים נמלטים. למרות האהבה שלך ל-The Expanse ו-Foundation, הסדרה הזו שונה מאוד בטון: היא נשענת על בובות/איפור של Jim Henson, הומור קאמפי-הזוי ואסתטיקה של סוף שנות ה-90 (שעשויה להרגיש לך הזויה או מיושנת מדי, בדומה ל-Fallout/Scavengers Reign).","platform":"Amazon Prime Video Canada (עונות 1-3 + The Peacekeeper Wars), בחינם עם פרסומות ב-Tubi / Plex / Pluto TV","source":"כתבת המלצות מד\"ב (From / Farscape)","notes":"שים לב שבקנדה עונה 4 חסרה לעיתים ב-Prime וזמינה ב-Tubi/Plex."},{"row":13,"watched":false,"title":"Unbelievable (2019)","genre":"דרמת פשע / חקירה משטרתית (מיני-סדרה, 8 פרקים)","matchScore":9.0,"myRating":null,"rottenTomatoes":98,"posterUrl":"","whyFits":"דרמה תחקירית-משטרתית חדה ומדויקת שמבוססת על סיפור אמיתי – חיבור של עבודת בילוש מתודית סטייל Mindhunter (8.5) עם דיוק עיתונאי/חקירתי נטול מלודרמה מזויפת כמו Spotlight (8.5) ו-Prisoners (9.0).","platform":"Netflix Canada","source":"Collider – 5 Netflix Miniseries With Gripping First Episodes","notes":"סיפור סגור של 8 פרקים; תצוגת משחק מעולה של טוני קולט ומריט וויבר."},{"row":14,"watched":false,"title":"Ripley (2024)","genre":"מתח פסיכולוגי / נואר (מיני-סדרה, 8 פרקים)","matchScore":8.5,"myRating":null,"rottenTomatoes":86,"posterUrl":"","whyFits":"מותחן מחושב ואפל על נוכל קר רוח באיטליה של שנות ה-60 (אנדרו סקוט מצוין) – מרגיש כמו משחק שחמט פסיכולוגי מדויק סטייל The Prestige (9.5). הנקודה היחידה שעלולה להוריד לך היא הקצב האיטי מאוד (Slow-burn) והצילום בשחור-לבן.","platform":"Netflix Canada","source":"Collider – 5 Netflix Miniseries With Gripping First Episodes","notes":"בימוי וכתיבה של סטיבן זאיליאן; אסתטיקה קולנועית מרשימה."},{"row":15,"watched":true,"title":"Baby Reindeer (2024)","genre":"דרמה פסיכולוגית אפלה / מותחן (מיני-סדרה, 7 פרקים)","matchScore":8.0,"myRating":8.0,"rottenTomatoes":99,"posterUrl":"","whyFits":"מבוסס על סיפור אמיתי של היוצר ריצ'רד גאד – אינטנסיבי, חד וקצבי מאוד (7 פרקים קצרים) בלי בולשיט, שמפרק פסיכולוגיה אנושית ומנגנוני הלקאה עצמית. פחות מד\"ב או מתח קלאסי, אבל פוגע בחדות פסיכולוגית.","platform":"Netflix Canada","source":"Collider – 5 Netflix Miniseries With Gripping First Episodes","notes":"פרק 4 כבד רגשית; סדרה קצרה מאוד שאפשר לבלוע ביומיים."},{"row":16,"watched":false,"title":"The Fall of the House of Usher (2023)","genre":"אימה גותית / מתח על-טבעי (מיני-סדרה, 8 פרקים)","matchScore":7.5,"myRating":null,"rottenTomatoes":90,"posterUrl":"","whyFits":"עיבוד מודרני לסיפורי אדגר אלן פו על קריסת שושלת תרופות מושחתת – קצבי עם אווירה אפלה וטוויסטים. עם זאת, מדובר באימה על-טבעית/גותית עם המון מונולוגים תיאטרליים וביקורת בוטה על תאגידים (בדומה ל-\"in your face\" שציינת ב-The Boys), ופחות מד\"ב או מתח ריאליסטי.","platform":"Netflix Canada","source":"Collider – 5 Netflix Miniseries With Gripping First Episodes","notes":"מאת מייק פלנגן; סיפור סגור בעונה אחת."},{"row":17,"watched":false,"title":"Maid (2021)","genre":"דרמה חברתית-ריאליסטית (מיני-סדרה, 10 פרקים)","matchScore":7.0,"myRating":null,"rottenTomatoes":94,"posterUrl":"","whyFits":"משחק מצוין של מרגרט קוואלי וריאליזם חברתי כן, אבל זו דרמה אישית-משפחתית כבדה על הישרדות כלכלית ומערכת הרווחה, בלי אלמנטים של מד\"ב, חקירה, פוליטיקה גלובלית או מתח פסיכולוגי מתוחכם.","platform":"Netflix Canada","source":"Collider – 5 Netflix Miniseries With Gripping First Episodes","notes":"איכותית מאוד בז'אנר שלה, אבל רחוקה ממרכז הכובד של הטעם שלך."},{"row":18,"watched":false,"title":"Andor (2022–2025)","genre":"דרמת ריגול פוליטית / מד\"ב (2 עונות, סיפור סגור)","matchScore":9.5,"myRating":null,"rottenTomatoes":96,"posterUrl":"","whyFits":"דרמת ריגול פוליטית אפלה, חדה ובוגרת (ללא חרבות אור/קסמים) על בניית מחתרת מול אימפריה טוטליטרית – שילוב של Slow Horses ו-The Expanse בחלל.","platform":"Disney+ Canada","source":"המלצות מותאמות אישית – טופ 5 מעל 8.5 (Gemini)","notes":"נחשב לאחת מסדרות המד\"ב/ריגול הטובות של השנים האחרונות; כתיבה של טוני גילרוי."},{"row":19,"watched":true,"title":"Devs (2020)","genre":"מדע בדיוני / מתח טכנולוגי (מיני-סדרה, 8 פרקים)","matchScore":9.0,"myRating":9.0,"rottenTomatoes":82,"posterUrl":"","whyFits":"חברת טכנולוגיה בעמק הסיליקון מפתחת מחשב קוונטי שמסוגל לחזות את העתיד ולשחזר את העבר – דטרמיניזם, פיזיקה קוונטית ופאזל מהודק של אלכס גרלנד.","platform":"Disney+ Canada","source":"המלצות מותאמות אישית – טופ 5 מעל 8.5 (Gemini)","notes":"מיני-סדרה סגורה של 8 פרקים; אווירה קולנועית ופסקול מהפנט."},{"row":20,"watched":false,"title":"Counterpart (2017–2019)","genre":"מותחן ריגול / מד\"ב / יקומים מקבילים (2 עונות)","matchScore":9.0,"myRating":null,"rottenTomatoes":100,"posterUrl":"","whyFits":"מותחן ריגול בסגנון המלחמה הקרה בברלין עם מעבר סודי ליקום מקביל שהתפצל ב-1987 – ג'יי. קיי. סימונס בתפקיד כפול אדיר, התיקון המושלם למה שחסר ב-Dark Matter.","platform":"Amazon Prime Video / MGM+ Canada","source":"המלצות מותאמות אישית – טופ 5 מעל 8.5 (Gemini)","notes":"ביקורות מבקרים מושלמות (100% RT); ריגול חכם וקצבי."},{"row":21,"watched":false,"title":"The Night Of (2016)","genre":"דרמת פשע / מתח משפטי (מיני-סדרה, 8 פרקים)","matchScore":9.0,"myRating":null,"rottenTomatoes":94,"posterUrl":"","whyFits":"סטודנט מתעורר לצד בחורה שנרצחה, וכל מערכת המשטרה, המשפט והכלא סוגרת עליו – חקירה ריאליסטית ומורטת עצבים בווייב של Mindhunter ו-Prisoners.","platform":"Crave Canada","source":"המלצות מותאמות אישית – טופ 5 מעל 8.5 (Gemini)","notes":"מיני-סדרה סגורה של HBO; ג'ון טורטורו וריז אחמד בתפקידים מעולים."},{"row":22,"watched":false,"title":"The Americans (2013–2018)","genre":"דרמת ריגול / מתח פסיכולוגי (6 עונות)","matchScore":8.5,"myRating":null,"rottenTomatoes":96,"posterUrl":"","whyFits":"זוג סוכני KGB סמויים החיים כמשפחה אמריקאית רגילה בוושינגטון של שנות ה-80 – ריגול פסיכולוגי חד ודילמות מוסריות בלתי אפשריות לצד Slow Horses ו-The Diplomat.","platform":"Disney+ Canada","source":"המלצות מותאמות אישית – טופ 5 מעל 8.5 (Gemini)","notes":"סדרה שלמה עם אחד הסופים המוערכים בטלוויזיה."},{"row":23,"watched":false,"title":"Star City (Season 1)","genre":"מותחן ריגול / היסטוריה חלופית ומרוץ החלל (ספין-אוף של For All Mankind)","matchScore":9.5,"myRating":null,"rottenTomatoes":null,"posterUrl":"","whyFits":"מותחן ריגול פרנואידי של המלחמה הקרה על תוכנית החלל הסובייטית מאחורי מסך הברזל – שילוב מדויק של ריגול פוליטי קשוח (The Americans / Slow Horses) ומד\"ב חלל ריאליסטי.","platform":"Apple TV+ Canada","source":"Collider – 10 Best Apple TV+ Series of 2026","notes":"ספין-אוף של For All Mankind; אווירת מלחמה קרה חדה."},{"row":24,"watched":false,"title":"Cape Fear (Season 1)","genre":"מתח פסיכולוגי / דרמת פשע","matchScore":8.5,"myRating":null,"rottenTomatoes":null,"posterUrl":"","whyFits":"גרסה מודרנית למותחן הקלאסי עם קאסט ענק (חאווייר ברדם, איימי אדמס, פטריק וילסון) – עורכי דין שנרדפים על ידי פושע שנקם את כליאתו. יושב חזק ליד Prisoners ו-No Country for Old Men.","platform":"Apple TV+ Canada","source":"Collider – 10 Best Apple TV+ Series of 2026","notes":"מתח פסיכולוגי הדוק; מתאים מאוד כשבא לך מותחן קרקעי בלי בולשיט."},{"row":25,"watched":false,"title":"The Man in the High Castle (2015–2019)","genre":"מדע בדיוני / היסטוריה חלופית / מתח ריגול (4 עונות, סדרה סגורה)","matchScore":7.5,"myRating":null,"rottenTomatoes":84,"posterUrl":"","whyFits":"בניית עולם (Worldbuilding) מרשימה של היסטוריה חלופית (נאצים ויפן הקיסרית בשנות ה-60 בארה\"ב) וקו עלילה מבריק של הרשעים (ג'ון סמית'). עם זאת, קצב איטי ולא אחיד וסיום מעורב ביחס ל-Counterpart ו-Andor.","platform":"Amazon Prime Video Canada","source":"דיון אישי (Gemini)","notes":"4 עונות (סגורה); מומלץ לתת עדיפות ל-Counterpart ו-Andor לפניה."},{"row":26,"watched":false,"title":"Black Doves (2024–)","genre":"מותחן ריגול / אקשן בריטי עם הומור שחור (2 עונות, 6 פרקים לעונה)","matchScore":7.5,"myRating":null,"rottenTomatoes":93,"posterUrl":"","whyFits":"ריגול בריטי קצבי ושנון עם קירה נייטלי ובן וישו (מעולה בתפקיד המתנקש), הומור שחור וקצב מהיר של 6 פרקים לעונה. פחות ריאליסטי ומחושב מ-Slow Horses או The Americans, אבל מבדר ומהנה לניקוי ראש.","platform":"Netflix Canada","source":"דיון אישי (Gemini)","notes":"6 פרקים לעונה; לבוא בציפייה לאקשן-ריגול מסוגנן וקליל יותר מאשר ריאליזם נוקשה."},{"row":27,"watched":false,"title":"VisionQuest (2026)","genre":"מדע בדיוני / מתח פסיכולוגי ו-AI (המשך ל-WandaVision, 8 פרקים)","matchScore":8.5,"myRating":null,"rottenTomatoes":null,"posterUrl":"","whyFits":"המשך ישיר ל-WandaVision (שמאוד אהבת) – ויז'ן הלבן מנווט בין ישויות AI בתוך הראש שלו (כולל אולטרון של ג'יימס ספיידר). יותר ניסוי תודעה ופאזל פסיכולוגי מאקשן מארוול גנרי.","platform":"Disney+ Canada","source":"Collider – 10 Best Sci-Fi TV Shows of 2026","notes":"8 פרקים; מבוסס על החיבור החזק ל-WandaVision."},{"row":28,"watched":false,"title":"Lanterns (2026)","genre":"מתח / בלשות קרקעית וקונספירציה חייזרית (DC / HBO)","matchScore":8.5,"myRating":null,"rottenTomatoes":null,"posterUrl":"","whyFits":"מתואר כגרסת ה-DC של True Detective – תעלומת רצח קרקעית ואפלה בנברסקה שמתפתחת לקונספירציה חייזרית גדולה יותר. טון בוגר וחד בלי קיטש של גיבורי-על.","platform":"Crave / HBO Canada","source":"Collider – 10 Best Sci-Fi TV Shows of 2026","notes":"בכיכובם של האל ג'ורדן וג'ון סטיוארט."},{"row":29,"watched":false,"title":"Paradise (Season 2)","genre":"מותחן פוליטי / מדע בדיוני פוסט-אפוקליפטי","matchScore":8.5,"myRating":null,"rottenTomatoes":null,"posterUrl":"","whyFits":"שילוב מדויק של פוליטיקה, פרנויה ומד\"ב ריאליסטי – עונה 2 מרחיבה את הסיפור מחוץ לבונקר במקביל למרד שמתבשל בפנים.","platform":"Disney+ Canada (Hulu)","source":"Collider – 10 Best Sci-Fi TV Shows of 2026","notes":"עונה 2 מרחיבה את קווי העלילה הפוליטיים."},{"row":30,"watched":false,"title":"Cyberpunk: Edgerunners (Season 2)","genre":"אנימציה / סייברפאנק, אקשן ואנתולוגיה","matchScore":8.0,"myRating":null,"rottenTomatoes":null,"posterUrl":"","whyFits":"סיפור אנתולוגי מהיר, אלים ומסוגנן על נקמה והישרדות בעולם סייברפאנקי אכזרי – מתאים לחיבה לאנימציה בוגרת כמו Pantheon ו-Scavengers Reign.","platform":"Netflix Canada","source":"Collider – 10 Best Sci-Fi TV Shows of 2026","notes":"דורג במקום הראשון בכתבה של Collider ל-2026."}]},"ספרים":{"name":"ספרים","items":[{"row":6,"watched":false,"title":"Carl's Doomsday Scenario (Dungeon Crawler Carl #2) – Matt Dinniman","genre":"מד\"ב / LitRPG / אקשן והומור שחור (ספר 2 בסדרה)","matchScore":8.5,"myRating":null,"goodreads":"4.43 / 5","englishLevel":"קלה-בינונית (כתיבה קולחת, יומיומית, דיאלוגית ומלאה בהומור)","hebrewAvailability":"לא תורגם לעברית (רק הספר הראשון תורגם)","audibleAvailability":"כן (קריינות מעולה של Jeff Hays ב-Audible Canada, כ-11.5 שעות)","whyFits":"המשך ישיר לראשון שנהנית ממנו – קצבי, מצחיק ואקשני עם יותר בניית עולם ופוליטיקה מחוץ למבוך, ושפה קולחת שזורמת בקלות באנגלית.","source":"דיון אישי (המשך סדרת Dungeon Crawler Carl)","notes":"זמין ב-$5 באמזון; נחשב לספר מעבר מעולה שבונה תשתית לספר השלישי."},{"row":7,"watched":false,"title":"The Final Architecture (Shards of Earth #1) – Adrian Tchaikovsky","genre":"מד\"ב / אופרת חלל קצבית (טרילוגיה)","matchScore":9.0,"myRating":null,"goodreads":"4.17 / 5 (הטרילוגיה כולה 4.33)","englishLevel":"בינונית-קלה (אנגלית בריטית צלולה, קצבית ומודרנית, כמו ב-Children of Time)","hebrewAvailability":"לא תורגם לעברית","audibleAvailability":"כן (קריינות של Sophie Aldred ב-Audible Canada)","whyFits":"מאת אדריאן צ'ייקובסקי שאהבת מאוד; אופרת חלל קצבית בווייב של The Expanse ו-Mass Effect עם צוות על ספינת חילוץ, פוליטיקה בין-גלקטית ואיום קיומי של חייזרים ענקיים (\"הארכיטקטים\").","source":"דיון אישי (סינון המלצות ספרים)","notes":"טרילוגיה סגורה של 3 ספרים (Shards of Earth, Eyes of the Void, Lords of Uncreation)."},{"row":8,"watched":false,"title":"Red Rising – Pierce Brown","genre":"מד\"ב / אקשן פוליטי / אופרת חלל (ספר 1 בסדרה)","matchScore":8.5,"myRating":null,"goodreads":"4.27 / 5 (ספרי ההמשך עולים ל-4.51–4.78)","englishLevel":"קלה-בינונית (קצבית מאוד, גוף ראשון בזמן הווה, מעט סלנג מומצא של הקאסטות במאדים)","hebrewAvailability":"תורגם לעברית (\"מרד אדום\", כנרת זמורה-ביתן) – זמין דיגיטלית באפליקציית \"עברית\" (e-vrit)","audibleAvailability":"כן (קריינות מצוינת של Tim Gerard Reynolds ב-Audible Canada)","whyFits":"עולם קאסטות במאדים וגיבור ממעמד הכורים שמסתנן לאליטה כדי להפיל אותה מבפנים. קצבי בטירוף, ומהספר השני (Golden Son) נפתח לאופרת חלל פוליטית וצבאית בקנה מידה ענק.","source":"דיון אישי (סינון המלצות ספרים)","notes":"החצי השני של הספר הראשון מזכיר מעט את \"משחקי הרעב\", אבל משם הסדרה ממריאה לכיוון The Expanse."},{"row":9,"watched":true,"title":"We Are Legion (We Are Bob) [Bobiverse #1] – Dennis E. Taylor","genre":"מד\"ב / בינה מלאכותית והנדסת חלל (ספר 1 בסדרה)","matchScore":9.5,"myRating":9.0,"goodreads":"4.26 / 5","englishLevel":"קלה-בינונית (קולחת, קצבית ומלאת הומור ורפרנסים טכנולוגיים)","hebrewAvailability":"לא תורגם לעברית","audibleAvailability":"כן (קריינות מופת של Ray Porter ב-Audible Canada)","whyFits":"מתכנת שהקפיא את עצמו מתעורר כ-AI בחללית שמשכפלת את עצמה לחקר החלל – יושב בול על תודעה מועלית, פיזיקה והנדסה כמו Pantheon ו-The Expanse.","source":"המלצות מותאמות אישית – טופ 5 מעל 8.5 (Gemini)","notes":"ספר קליל ומהנה מאוד לקריאה או האזנה; ממכר מהפרק הראשון."},{"row":10,"watched":false,"title":"The Gone World – Tom Sweterlitsch","genre":"מד\"ב / מתח בלשי / מסע בזמן (ספר בודד)","matchScore":9.0,"myRating":null,"goodreads":"4.02 / 5","englishLevel":"בינונית (אנגלית מודרנית, חדה וזורמת מאוד)","hebrewAvailability":"לא תורגם לעברית","audibleAvailability":"כן (קריינות של Brittany Pressley ב-Audible Canada)","whyFits":"חוקרת של הצי האמריקאי פותרת מקרי רצח בעזרת מסע בזמן ויקומים מקבילים (\"זמן עמוק\") כדי למנוע אירוע הכחדה – מרגיש כמו Mindhunter פוגש את Dark.","source":"המלצות מותאמות אישית – טופ 5 מעל 8.5 (Gemini)","notes":"סיפור סגור בספר אחד; אפל, אינטליגנטי ומותח."},{"row":11,"watched":false,"title":"Spin – Robert Charles Wilson","genre":"מדע בדיוני קשיח / אסטרופיזיקה (זוכה פרס הוגו)","matchScore":9.0,"myRating":null,"goodreads":"4.00 / 5","englishLevel":"קלה-בינונית (אנגלית צלולה, קריאה ונגישה מאוד)","hebrewAvailability":"לא תורגם לעברית","audibleAvailability":"כן (קריינות של Scott Brick ב-Audible Canada)","whyFits":"כדור הארץ נעטף במחסום מסתורי שבו הזמן זז פי 100 מיליון לאט יותר מבשאר היקום והשמש מתקרבת לסופה – מד\"ב קשיח ומרתק ברוח 3 Body Problem.","source":"המלצות מותאמות אישית – טופ 5 מעל 8.5 (Gemini)","notes":"עובד מצוין כספר עצמאי (למרות שיש המשכים)."},{"row":12,"watched":true,"title":"All Systems Red (The Murderbot Diaries #1) – Martha Wells","genre":"מד\"ב / אקשן קצבי וציני (נובלה, ספר 1)","matchScore":8.5,"myRating":9.0,"goodreads":"4.16 / 5","englishLevel":"קלה (קצרה מאוד – כ-150 עמודים, קולחת ומהירה)","hebrewAvailability":"לא תורגם לעברית","audibleAvailability":"כן (קריינות של Kevin R. Free ב-Audible Canada, כ-3 שעות)","whyFits":"אנדרואיד אבטחה שפרץ לעצמו את מודול השליטה ורק רוצה לראות סדרות בשקט, אך נאלץ להציל צוות מדענים מכשל מערכתי – חד, ציני וקצבי בטירוף.","source":"המלצות מותאמות אישית – טופ 5 מעל 8.5 (Gemini)","notes":"קריאה של סוף שבוע אחד; עובד גם לסדרה חדשה ב-Apple TV+."},{"row":13,"watched":false,"title":"A Memory Called Empire – Arkady Martine","genre":"אופרת חלל / תככים פוליטיים וטכנולוגיית תודעה (זוכה פרס הוגו)","matchScore":8.5,"myRating":null,"goodreads":"4.15 / 5","englishLevel":"בינונית (אנגלית מודרנית ורהוטה, מעט שמות אצטקיים)","hebrewAvailability":"לא תורגם לעברית","audibleAvailability":"כן (קריינות של Amy Landon ב-Audible Canada)","whyFits":"שגרירה מתחנת חלל עצמאית חוקרת את מות קודמה בלב אימפריה גלקטית כשבראשה מושתל מכשיר זיכרון שבור שלו – תככים פוליטיים ותודעה בווייב של Foundation ו-The Diplomat.","source":"המלצות מותאמות אישית – טופ 5 מעל 8.5 (Gemini)","notes":"זוכה פרס הוגו לספר הטוב ביותר; ספר המשך בשם A Desolation Called Peace."},{"row":14,"watched":false,"title":"The Faith of Beasts (The Captive's War #2) – James S.A. Corey","genre":"אופרת חלל / ריגול פוליטי (טרילוגיית The Captive's War)","matchScore":9.5,"myRating":null,"goodreads":"4.30 / 5","englishLevel":"קלה-בינונית (קולחת, קצבית ומודרנית כמו ב-The Expanse)","hebrewAvailability":"לא תורגם לעברית","audibleAvailability":"כן (קריינות של Jefferson Mays ב-Audible.ca)","whyFits":"מאת הצמד של The Expanse (10/10 אצלך) – משתף פעולה אנושי שמתכנן להפיל אימפריית חייזרים מבפנים בזמן שמרגל אויב מפתח אמפתיה אנושית.","source":"Best Sci-Fi Books of 2026 (דיון וסינון אישי)","notes":"ספר #2 בטרילוגיה – מומלץ להתחיל מספר #1 (The Mercy of Gods)."},{"row":15,"watched":false,"title":"Children of Strife (Children of Time #4) – Adrian Tchaikovsky","genre":"מד\"ב אבולוציוני / אופרת חלל (ספר 4 בסדרה)","matchScore":9.0,"myRating":null,"goodreads":"4.21 / 5","englishLevel":"בינונית (אנגלית בריטית צלולה וזורמת כמו ב-Children of Time)","hebrewAvailability":"לא תורגם לעברית","audibleAvailability":"כן (קריינות של Mel Hudson ב-Audible.ca)","whyFits":"המשך לעולם של Children of Time שאהבת מאוד (9.5) – חוקרת, AI חד-לשון וקפטן ממין של חסילון גמל-שלמה מפותח מחפשים צוות שנעלם על כוכב מסוכן.","source":"Best Sci-Fi Books of 2026 (דיון וסינון אישי)","notes":"ספר #4 בסדרה – לוודא שקראת קודם את #2 (Children of Ruin) ו-#3 (Children of Memory)."},{"row":16,"watched":false,"title":"The Last Contract of Isako – Fonda Lee","genre":"סייברפאנק / מותחן ריגול תאגידי (ספר בודד)","matchScore":8.5,"myRating":null,"goodreads":"4.10 / 5","englishLevel":"קלה-בינונית (אנגלית מודרנית, חדה וקצבית)","hebrewAvailability":"לא תורגם לעברית","audibleAvailability":"כן (זמין ב-Audible.ca)","whyFits":"מותחן ריגול סייברפאנק קצבי על לוחמת ותיקה שלוקחת משימה אחרונה ומגלה שהמטרה מערבת את החניכה הגרועה ביותר שלה שהפכה לבכירה בתאגיד – שילוב של Altered Carbon ו-Slow Horses.","source":"Best Sci-Fi Books of 2026 (דיון וסינון אישי)","notes":"ספר עצמאי סגור (Standalone) בלי התחייבות לסדרה."},{"row":17,"watched":false,"title":"Exit Party – Emily St. John Mandel","genre":"מד\"ב ספרותי / יקומים מקבילים ומדינת מעקב (ספר בודד)","matchScore":8.5,"myRating":null,"goodreads":"4.15 / 5","englishLevel":"קלה-בינונית (אנגלית צלולה, סוחפת וזורמת)","hebrewAvailability":"לא תורגם לעברית","audibleAvailability":"כן (זמין ב-Audible.ca)","whyFits":"מאת מחברת Station Eleven שאהבת – אחרי שכפילים מסתוריים מופיעים במסיבה ב-2031, החיים מתפצלים לשתי מציאויות מקבילות: עולם כאוס חסר חוק ומדינת מעקב נוקשה.","source":"Best Sci-Fi Books of 2026 (דיון וסינון אישי)","notes":"הוסף לבקשתך בעקבות החיבור ל-Station Eleven; עלילה סוחפת של קווי זמן שבורים."},{"row":18,"watched":false,"title":"Stories of Your Life and Others – Ted Chiang","genre":"מד\"ב אינטליגנטי / קובץ סיפורים קצרים (מתמטיקה, בלשנות וזמן)","matchScore":9.0,"myRating":null,"goodreads":"4.28 / 5","englishLevel":"בינונית (אנגלית צלולה, מדויקת ולא ארכאית)","hebrewAvailability":"לא תורגם במלואו (הנובלה סיפור חייך הופיעה באנתולוגיות/מגזינים בעבר)","audibleAvailability":"כן (זמין ב-Audible.ca)","whyFits":"מאסטר של רעיונות מד\"ב חדים, לוגיקה, מתמטיקה ובלשנות בלי מריחות – כולל הנובלה שעליה מבוסס Arrival של דני וילנב (8.0 אצלך).","source":"Collider – 9 Best-Written Sci-Fi Books (2001–2026)","notes":"קובץ של 8 סיפורים קצרים; נוח מאוד לקריאה במנות קצרות."},{"row":19,"watched":false,"title":"Shōgun (שוגון) – James Clavell","genre":"רומן היסטורי / אסטרטגיה, ריגול ופוליטיקה (יפן הפיאודלית, המאה ה-17)","matchScore":9.0,"myRating":null,"goodreads":"4.41 / 5","englishLevel":"בינונית (אנגלית קולחת וסוחפת, ספר ארוך מאוד ~1,100+ עמודים)","hebrewAvailability":"קיים בעברית (מודפס בלבד, כנרת זמורה דביר) – לא זמין בפורמט דיגיטלי","audibleAvailability":"כן (זמין ב-Audible.ca בשני חלקים)","whyFits":"מכונת אסטרטגיה, פוליטיקה, ריגול ומהלכי שחמט אנושיים ברמה הכי גבוהה שיש – מזכיר מאוד את The Expanse ו-The Diplomat ברמת התחכום הפוליטי.","source":"דיון אישי (Gemini)","notes":"ארוך (שני כרכים), אבל סוחף מהעמוד הראשון."},{"row":20,"watched":false,"title":"The Stormlight Archive #1: The Way of Kings (דרך המלכים / גנזך אורות הסער) – Brandon Sanderson","genre":"פנטזיה אפית / מערכות קסם הנדסיות, אסטרטגיה ומלחמה","matchScore":8.5,"myRating":null,"goodreads":"4.66 / 5","englishLevel":"קלה–בינונית (אנגלית שקופה ומודרנית, ללא חפירות ספרותיות)","hebrewAvailability":"קיים בעברית (מודפס בלבד, הוצאת אופוס – דרך המלכים א'+ב', רסיסים של אור וכו') – לא זמין בפורמט דיגיטלי","audibleAvailability":"כן (Audible.ca)","whyFits":"מערכות קסם שמרגישות כמו חוקי פיזיקה והנדסה, פוליטיקה ומלחמות בקנה מידה ענק – בול לחשיבה אנליטי.","source":"דיון אישי (Gemini)","notes":"ספר ראשון ~1,000+ עמודים; דורש סבלנות של ~200–300 עמודים ראשונים לפני ההמראה."},{"row":21,"watched":false,"title":"Lightbringer #1: The Black Prism – Brent Weeks","genre":"פנטזיה מודרנית / פוליטיקה, תככים ומערכת קסם מבוססת אור וצבעים (סדרה סגורה, 5 ספרים)","matchScore":8.5,"myRating":null,"goodreads":"4.24 / 5","englishLevel":"קלה–בינונית (אנגלית מודרנית וקצבית)","hebrewAvailability":"לא תורגם לעברית","audibleAvailability":"כן (Audible.ca)","whyFits":"קצב מהיר וחד הרבה יותר מפנטזיה קלאסית, קסם אור/צבעים כמו פאזל לוגי, ופוליטיקה צינית שמזכירה את הווייב של The First Law.","source":"דיון אישי (Gemini)","notes":"סדרה סגורה של 5 ספרים – לא פרויקט אינסופי."},{"row":22,"watched":false,"title":"Shadows of the Apt #1: Empire in Black and Gold – Adrian Tchaikovsky","genre":"פנטזיה / סטימפאנק צבאי וטכנולוגיה מול קסם (סדרה סגורה, 10 ספרים)","matchScore":8.0,"myRating":null,"goodreads":"3.92 / 5","englishLevel":"קלה–בינונית (אנגלית נקייה וחדה של סופר מד\"ב)","hebrewAvailability":"לא תורגם לעברית (מצ'ייקובסקי תורגם לעברית רק \"ילדי הזמן\")","audibleAvailability":"כן (Audible.ca)","whyFits":"קונספט מקורי של קבוצות אנושיות עם תכונות חרקים וקונפליקט טכנולוגי-צבאי שבו הלוחמה מתפתחת מחרבות לספינות אוויר ואבק שריפה.","source":"דיון אישי (Gemini)","notes":"נכתב ע\"י אדריאן צ'ייקובסקי (מחבר \"ילדי הזמן\")."}]},"סרטים":{"name":"סרטים","items":[{"row":6,"watched":true,"title":"Sicario (2015)","genre":"מתח ופשע / פעולה ריאליסטית (בימוי: דני וילנב)","matchScore":9.5,"myRating":9.0,"rottenTomatoes":92,"posterUrl":"","whyFits":"דני וילנב (שאצלך מקבל 8–8.5 על Blade Runner 2049, Dune 2 ו-Arrival) במותחן קרטלים חד, ריאליסטי ומורט עצבים בלי שום בולשיט – יושב בול על הקו של No Country for Old Men (9.0) ו-Slow Horses (9.5).","platform":"Amazon Prime Video Canada / Netflix Canada","source":"שאלון כיול טעם – סרטים (Gemini)","notes":"צילום מופתי של רוג'ר דיקינס וסצנת גבול מהטובות שנעשו."},{"row":7,"watched":false,"title":"Prisoners (2013)","genre":"מתח פסיכולוגי / תעלומת פשע (בימוי: דני וילנב)","matchScore":9.0,"myRating":null,"rottenTomatoes":81,"posterUrl":"","whyFits":"מותחן חטיפה אפל ומדויק של דני וילנב עם יו ג'קמן וג'ייק ג'ילנהול – חקירה מתודולוגית ומותחת שמזכירה את Mindhunter (8.5) עם המתח הפסיכולוגי של The Prestige (9.5).","platform":"Netflix Canada / Crave","source":"שאלון כיול טעם – סרטים (Gemini)","notes":"ארוך יחסית (שעתיים וחצי), אבל מחזיק מתח לכל האורך."},{"row":8,"watched":false,"title":"Parasite (2019)","genre":"דרמה / מותחן סאטירי חד","matchScore":9.0,"myRating":null,"rottenTomatoes":99,"posterUrl":"","whyFits":"תסריט מהודק כמו שעון שוויצרי שמשנה ז'אנרים בלי שתראה את זה בא – שילוב של חדות מערכתית, פסיכולוגיה ומתח חד בלי בולשיט, בדומה ל-Mr. Robot ו-Whiplash.","platform":"Crave / Amazon Prime Video Canada","source":"שאלון כיול טעם – סרטים (Gemini)","notes":"זוכה 4 פרסי אוסקר כולל הסרט הטוב ביותר; קצב מעולה מהדקה הראשונה."},{"row":9,"watched":false,"title":"Children of Men (2006)","genre":"מדע בדיוני דיסטופי / מתח ריאליסטי (בימוי: אלפונסו קוארון)","matchScore":9.0,"myRating":null,"rottenTomatoes":92,"posterUrl":"","whyFits":"מד\"ב קרקעי וריאליסטי להחריד על עולם שאיבד את היכולת להביא ילדים, עם שוטי אקשן רציפים עוצרי נשימה ובניית עולם אמינה בווייב של The Expanse ו-BSG.","platform":"Amazon Prime Video Canada (השכרה/רכישה) / Starz","source":"שאלון כיול טעם – סרטים (Gemini)","notes":"אחד מסרטי המד\"ב המוערכים של המאה ה-21; קצר, חד ובלי שומן מיותר."},{"row":10,"watched":false,"title":"Looper (2012)","genre":"מדע בדיוני / מסע בזמן / אקשן (בימוי: ריאן ג'ונסון)","matchScore":8.5,"myRating":null,"rottenTomatoes":93,"posterUrl":"","whyFits":"מותחן מסע בזמן קצבי וחכם (מחסלים שנשלחים מהעתיד לחסל את עצמם המבוגרים) – יושב על המשבצת של Edge of Tomorrow (9.0) ו-Dark (10.0), גם אם חוקי הזמן בו מעט פחות הרמטיים מ-Dark.","platform":"Netflix Canada / Amazon Prime Video Canada","source":"שאלון כיול טעם – סרטים (Gemini)","notes":"ג'וזף גורדון-לוויט וברוס וויליס; זורם וקצבי מאוד."},{"row":11,"watched":false,"title":"Incendies (2010)","genre":"דרמת מסתורין / מתח בלשי (בימוי: דני וילנב)","matchScore":9.5,"myRating":null,"rottenTomatoes":91,"posterUrl":"","whyFits":"סרט הפריצה של דני וילנב (צולם בחלקו במונטריאול) – תאומים יוצאים למסע בילוש בעקבות צוואת אמם לגלות את עברה במזרח התיכון. פאזל מהודק עם אחד הסופים החזקים בקולנוע (The Prestige פוגש את וילנב).","platform":"Crave / Apple TV Canada","source":"המלצות מותאמות אישית – טופ 5 מעל 8.5 (Gemini)","notes":"מועמד לאוסקר לסרט הזר הטוב ביותר; חובה למי שאוהב את וילנב."},{"row":12,"watched":false,"title":"Wind River (2017)","genre":"מתח / פשע ריאליסטי (בימוי וכתיבה: טיילור שרידן)","matchScore":9.0,"myRating":null,"rottenTomatoes":87,"posterUrl":"","whyFits":"מאת התסריטאי של Sicario – גשש מקומי וסוכנת FBI חוקרים רצח בשמורה מושלגת בוואיומינג. מתח ריאליסטי קשוח, אפס בולשיט, בול במשבצת של No Country for Old Men ו-Sicario.","platform":"Netflix Canada / Amazon Prime Video Canada","source":"המלצות מותאמות אישית – טופ 5 מעל 8.5 (Gemini)","notes":"ג'רמי רנר ואליזבת אולסן; מתח חד ומציאותי."},{"row":13,"watched":false,"title":"Predestination (2014)","genre":"מדע בדיוני / מסע בזמן / פאזל לוגי","matchScore":9.0,"myRating":null,"rottenTomatoes":85,"posterUrl":"","whyFits":"סוכן זמן במשימה אחרונה רודף אחרי טרוריסט שחמק ממנו לאורך השנים – אחד מפאזלי המסע בזמן הכי סגורים, הדוקים ומפתיעים שנעשו (Dark + The Prestige בשעה וחצי).","platform":"Amazon Prime Video / Apple TV Canada","source":"המלצות מותאמות אישית – טופ 5 מעל 8.5 (Gemini)","notes":"מבוסס על סיפור קצר של רוברט היינליין; אית'ן הוק בתפקיד הראשי."},{"row":14,"watched":false,"title":"Gattaca (1997)","genre":"מדע בדיוני ריאליסטי / מתח","matchScore":8.5,"myRating":null,"rottenTomatoes":82,"posterUrl":"","whyFits":"עתיד קרוב שבו ה-DNA קובע את המעמד החברתי, וגבר שנולד \"לא משופר\" גונב זהות גנטית כדי לטוס לחלל – עד שמתרחש רצח במתקן השיגור. קלאסיקה אינטליגנטית נטולת פעלולים מיותרים.","platform":"Amazon Prime Video / Apple TV Canada","source":"המלצות מותאמות אישית – טופ 5 מעל 8.5 (Gemini)","notes":"אית'ן הוק, אומה תורמן וג'וד לאו; רלוונטי היום מתמיד."},{"row":15,"watched":false,"title":"Coherence (2013)","genre":"מדע בדיוני / פאזל קוונטי / מתח פסיכולוגי","matchScore":8.5,"myRating":null,"rottenTomatoes":89,"posterUrl":"","whyFits":"שמונה חברים בארוחת ערב בזמן מעבר כוכב שביט שגורם לקריסה קוונטית בין מציאויות מקבילות – סרט דל-תקציב אבל סופר-חכם ומותח שמכריח את המוח לעבוד (Dark + Pluribus).","platform":"Amazon Prime Video / Tubi Canada","source":"המלצות מותאמות אישית – טופ 5 מעל 8.5 (Gemini)","notes":"שעה וחצי מהודקות; כיף לנסות לפענח תוך כדי צפייה."},{"row":16,"watched":false,"title":"In Bruges (2008)","genre":"קומדיה שחורה / פשע / דרמה צינית (בימוי: מרטין מקדונה)","matchScore":9.0,"myRating":null,"rottenTomatoes":84,"posterUrl":"","whyFits":"דיאלוגים מהחדים והמצחיקים שנכתבו בקולנוע (קולין פארל, ברנדן גליסון, רייף פיינס) – איזון נדיר בין הומור שחור-ציני ברוח Slow Horses ו-The First Law לרגעים אנושיים חדים.","platform":"Apple TV / Prime Video (השכרה/סטרימינג)","source":"דיון אישי (Gemini)","notes":"107 דקות (IMDb 7.9); קצבי, שנון וחד."}]},"פרופיל טעם וכיול":{"name":"פרופיל טעם וכיול","summary":{"seriesCount":25,"seriesAvg":8.82,"bookCount":7,"bookAvg":9.29,"movieCount":11,"movieAvg":8.41},"seriesRules":[{"topic":"ריאליזם מדעי, אופרת חלל וטון בוגר","impact":"⬆️ מקפיץ ל-9.5–10.0","boost":"הקפדה על חוקי פיזיקה, הנדסה מדויקת, מכניקת כבידה; אופרת חלל ריאליסטית עם הישרדות ודילמות מוסריות, פוליטיקה מערכתית רחבה וטון בוגר.","drop":"מד\"ב \"רך\" מדי, פנטזיה שמתחפשת למד\"ב; נוסטלגיית רטרו/אייטיז והרפתקאות נעורים/ילדים שחסרים כובד משקל מדעי או פילוסופי.","examples":"The Expanse (10), For All Mankind (10), Battlestar Galactica (9.5) מול Stranger Things (7.5), Fallout (7.5)","guidance":"לתעדף עלילות בוגרות, קשוחות ומבוססות מדע/דילמות קיומיות; להוריד ציון להרפתקאות נוער או מד\"ב מבוסס נוסטלגיה."},{"topic":"מבנה עלילתי ופאזל לוגי","impact":"⬆️ מקפיץ ל-10.0","boost":"תעלומה סגורה ומהודקת, פאזל לוגי מורכב (מסע בזמן/סייבר) שבו לכל פרט יש פתרון מדויק ללא חורים עלילתיים.","drop":"התאהבות בטריקים של עצמה, מסתורין לשם מסתורין, סוריאליזם מוגזם, פיתולים עלילתיים ללא תגמול קוהרנטי.","examples":"Dark (10), Mr. Robot (9.5), Silo (9.0) מול Severance עונה 2 (8.5)","guidance":"לוודא שלתעלומה יש פתרון בנוי מראש; להיזהר מסדרות שמתפזרות ומאבדות כיוון בעונות מתקדמות."},{"topic":"AI, מד\"ב תודעתי וסייבר","impact":"⬆️ מקפיץ ל-9.5–10.0","boost":"דיון פילוסופי מעמיק בתודעה מועלית (UI), קונספט חד של תודעה קולקטיבית מול אינדיבידואליזם (וינס גיליגן), סינגולריות ואבטחת מידע אותנטית.","drop":"סייברפאנק קלישאתי של אקשן שטחי, דיסטופיה ריקה מתוכן רעיוני, או פוטנציאל קונספטואלי שלא מומש בכתיבה.","examples":"Pantheon (10), Mr. Robot (9.5), Pluribus (9.0), Black Mirror (8.5) מול Altered Carbon (8.0)","guidance":"ממתק מוחי מוביל: לתעדף סדרות שמציגות שאלות אתיות-תודעתיות בוגרות ורעיונות היי-קונספט מקוריים."},{"topic":"קצב עלילה והתקדמות (Pacing)","impact":"⬇️ סיכון מפתח להורדת ציון","boost":"קצב הדוק, התקדמות עלילתית ברורה בכל פרק, דיאלוגים חדים, ציניות אינטליגנטית ואפס מריחות זמן.","drop":"קצב אטי מדי, מלנכוליה מופרזת, אווירה פיוטית שבאה על חשבון התקדמות העלילה, או תחושת תשישות מהצפייה.","examples":"Slow Horses (9.5) מול Tales from the Loop (6.5) [עדכון כיול: Station Eleven דווקא אהובה]","guidance":"להימנע מסדרות אטיות/אווירתיות מדי, גם אם הרעיון מעניין; לבחור סדרות עם דחף עלילתי מובהק (יוצא דופן: Station Eleven וסגנון אמילי סנט ג'ון מנדל של קווי זמן שבורים/פוסט-קריסה אהובים כשהביצוע סוחף)."},{"topic":"אחידות, עומק ואיכות ביצוע","impact":"⬇️ סיכון להורדת ציון","boost":"רמה גבוהה ועקבית ללא נפילות; באנימציה למבוגרים ובז'אנר גיבורי-על – משקל רגשי אמיתי, עלילה סוחפת ועומק דמויות (שעוקף סאטירה שטחית).","drop":"פוטנציאל רעיוני ענק שלא מתממש בביצוע, מסרים בוטים (in your face), סאטירה ואלימות ללא עוגן רגשי, או פערים בין פרקים באנתולוגיות.","examples":"Foundation (9.5), Invincible (9.0) מול The Boys (8.5), Dark Matter (8.0), Scavengers Reign (8.0)","guidance":"לתעדף אנימציית בוגרים עם משקל רגשי ועלילה מהודקת (כמו Invincible); להיזהר מסאטירה בוטה או סוריאליזם הזוי מדי."}],"seriesRefs":[{"index":1,"title":"Dark","platform":"Netflix","rating":10.0,"tier":"🏆 Tier S (מופת)"},{"index":2,"title":"The Expanse","platform":"Prime Video","rating":10.0,"tier":"🏆 Tier S (מופת)"},{"index":3,"title":"For All Mankind","platform":"Apple TV+","rating":10.0,"tier":"🏆 Tier S (מופת)"},{"index":4,"title":"Pantheon","platform":"Prime Video / Netflix","rating":10.0,"tier":"🏆 Tier S (מופת)"},{"index":5,"title":"Foundation","platform":"Apple TV+","rating":9.5,"tier":"💎 Tier A+ (עילית)"},{"index":6,"title":"Mr. Robot","platform":"Prime Video","rating":9.5,"tier":"💎 Tier A+ (עילית)"},{"index":7,"title":"Slow Horses","platform":"Apple TV+","rating":9.5,"tier":"💎 Tier A+ (עילית)"},{"index":8,"title":"Battlestar Galactica (2004)","platform":"Prime Video / Crave","rating":9.5,"tier":"💎 Tier A+ (עילית)"},{"index":9,"title":"3 Body Problem","platform":"Netflix","rating":9.0,"tier":"⭐ Tier A (מעולה)"},{"index":10,"title":"Silo","platform":"Apple TV+","rating":9.0,"tier":"⭐ Tier A (מעולה)"},{"index":11,"title":"Pluribus (2025)","platform":"Apple TV+","rating":9.0,"tier":"⭐ Tier A (מעולה)"},{"index":12,"title":"Invincible","platform":"Prime Video","rating":9.0,"tier":"⭐ Tier A (מעולה)"},{"index":13,"title":"Severance","platform":"Apple TV+","rating":8.5,"tier":"🔷 Tier B+ (טוב מאוד)"},{"index":14,"title":"Mindhunter","platform":"Netflix","rating":8.5,"tier":"🔷 Tier B+ (טוב מאוד)"},{"index":15,"title":"The Boys","platform":"Prime Video","rating":8.5,"tier":"🔷 Tier B+ (טוב מאוד)"},{"index":16,"title":"The Diplomat (הדיפלומטית)","platform":"Netflix","rating":8.5,"tier":"🔷 Tier B+ (טוב מאוד)"},{"index":17,"title":"Love, Death & Robots","platform":"Netflix","rating":8.0,"tier":"🔹 Tier B (טוב)"},{"index":18,"title":"Altered Carbon","platform":"Netflix","rating":8.0,"tier":"🔹 Tier B (טוב)"},{"index":19,"title":"Dark Matter (2024)","platform":"Apple TV+","rating":8.0,"tier":"🔹 Tier B (טוב)"},{"index":20,"title":"Scavengers Reign","platform":"Netflix / Crave","rating":8.0,"tier":"🔹 Tier B (טוב)"},{"index":21,"title":"Baby Reindeer (2024)","platform":"Netflix Canada","rating":8.0,"tier":"🔹 Tier B (טוב)"},{"index":22,"title":"Fallout","platform":"Prime Video","rating":7.5,"tier":"🔸 Tier B- (חביב)"},{"index":23,"title":"Stranger Things","platform":"Netflix","rating":7.5,"tier":"🔸 Tier B- (חביב)"},{"index":24,"title":"Widow's Bay (Season 1)","platform":"Apple TV+ Canada","rating":8.5,"tier":"Tier A (מומלץ מאוד)"},{"index":25,"title":"WandaVision","platform":"Disney+ Canada","rating":9.0,"tier":"Tier A (מומלץ מאוד)"}],"bookRefs":[{"index":1,"title":"The Expanse (כל הסדרה)","author":"ג'יימס ס. א. קורי (9 ספרים)","rating":10.0,"tier":"🏆 Tier S (מופת)"},{"index":2,"title":"Children of Time","author":"אדריאן צ'ייקובסקי (טרילוגיה)","rating":9.5,"tier":"💎 Tier A+ (עילית)"},{"index":3,"title":"Dune (חולית)","author":"פרנק הרברט (קלאסיקה)","rating":9.5,"tier":"💎 Tier A+ (עילית)"},{"index":4,"title":"Foundation (המוסד)","author":"אייזק אסימוב (סדרת המוסד)","rating":9.0,"tier":"⭐ Tier A (מעולה)"},{"index":5,"title":"Never Let Me Go","author":"קאזואו אישיגורו (Kazuo Ishiguro)","rating":9.0,"tier":"⭐ Tier A (מעולה)"},{"index":6,"title":"The Fifth Season","author":"נ. ק. ג'מיסין (N. K. Jemisin)","rating":9.0,"tier":"⭐ Tier A (מעולה)"},{"index":7,"title":"The First Law Trilogy (החוק הראשון #1–#3) – Joe Abercrombie","author":"ג'ו אברקרומבי (Joe Abercrombie)","rating":9.0,"tier":"⭐ Tier A (מעולה)"}],"bookRules":[{"topic":"רמת קושי באנגלית וסגנון פרוזה","impact":"⛔ קו אדום לפסילה","doText":"אנגלית קולחת, מודרנית ובהירה; כתיבה קצבית, קולנועית או מרתקת וזורמת (כמו The Expanse, Children of Time, Foundation, Never Let Me Go, The Fifth Season).","dontText":"אנגלית כבדה, ארכאית, פיוטית מדי או סלנג מומצא/לטיני שמקשה על השטף (פסילה מיידית: Anathem, Embassytown, Gene Wolfe)."},{"topic":"נוהל סינון ואישור (Chat Workflow)","impact":"🔄 תהליך מחייב","doText":"מד\"ב קשיח, אופרת חלל ריאליסטית, מכניקת פיזיקה, פוליטיקה רחבה, AI, תודעה מועלית ואבולוציה מרתקת; וכן סגנון אמילי סנט ג'ון מנדל (Station Eleven): קווי זמן שבורים, מציאויות מקבילות וחברות פוסט-קריסה.","dontText":"הוספה ישירה, עצמאית או אוטומטית של רשימות ספרים לגיליון 'ספרים' ללא סינון ואישור משותף בצ'אט."},{"topic":"פוקוס ז'אנרי: מד\"ב קשיח ורעיונות","impact":"⬆️ מקפיץ ל-9.5–10.0","doText":"מד\"ב קשיח, אופרת חלל ריאליסטית, מכניקת פיזיקה, פוליטיקה רחבה, AI, תודעה מועלית ואבולוציה מרתקת; וכן מד\"ב ספרותי מאופק ואינטליגנטי (כמו Never Let Me Go, Station Eleven) או ספקולטיבי אפל עם בניית עולם עשירה (כמו The Fifth Season), כל עוד הכתיבה מודרנית ומרתקת ואינה ארכאית.","dontText":"מד\"ב איטי/רפטטיבי (Ringworld), פנטזיה מעורפלת, ספרות אוונגרד הזויה מדי, או ספרי מסע חסרי עוגן מדעי."}],"movieRefs":[{"index":1,"title":"The Prestige (2006)","director":"כריסטופר נולאן / מותחן פסיכולוגי","rating":9.5,"tier":"💎 Tier A+ (עילית)"},{"index":2,"title":"Edge of Tomorrow (2014)","director":"דאג לימן / מד\"ב אקשן ומסע בזמן","rating":9.0,"tier":"⭐ Tier A (מעולה)"},{"index":3,"title":"No Country for Old Men (2007)","director":"האחים כהן / מתח ופשע ריאליסטי","rating":9.0,"tier":"⭐ Tier A (מעולה)"},{"index":4,"title":"Whiplash (2014)","director":"דמיאן שאזל / דרמה פסיכולוגית מותחת","rating":9.0,"tier":"⭐ Tier A (מעולה)"},{"index":5,"title":"Sicario (2015)","director":"דני וילנב / מתח ופשע ריאליסטי","rating":9.0,"tier":"⭐ Tier A (מעולה)"},{"index":6,"title":"Blade Runner 2049 (2017)","director":"דני וילנב / מד\"ב פילוסופי אטמוספרי","rating":8.5,"tier":"🔷 Tier B+ (טוב מאוד)"},{"index":7,"title":"Dune: Part Two (2024)","director":"דני וילנב / אפוס מד\"ב ופוליטיקה","rating":8.5,"tier":"🔷 Tier B+ (טוב מאוד)"},{"index":8,"title":"Spotlight (2015)","director":"תום מקארתי / דרמה תחקירית","rating":8.5,"tier":"🔷 Tier B+ (טוב מאוד)"},{"index":9,"title":"Arrival (2016)","director":"דני וילנב / מד\"ב בלשני וקונספטואלי","rating":8.0,"tier":"🔹 Tier B (טוב)"},{"index":10,"title":"Ex Machina (2014)","director":"אלכס גרלנד / מד\"ב פסיכולוגי ו-AI","rating":7.5,"tier":"🔸 Tier B- (חביב)"},{"index":11,"title":"District 9 (2009)","director":"ניל בלומקאמפ / מד\"ב ואקשן חברתי","rating":6.0,"tier":"🔻 Tier C (בינוני / אכזבה)"}],"movieRules":[{"topic":"מבנה תסריט, פאזל לוגי ומתח פסיכולוגי","impact":"⬆️ מקפיץ ל-9.5 (עילית)","doText":"פאזל מחשבתי מבריק וסגור הרמטית, מתח אינטלקטואלי ופסיכולוגי, טוויסטים מהודקים שמתגמלים חשיבה חדה (The Prestige 9.5).","dontText":"טריקים עלילתיים לשם רושם, סוריאליזם מוגזם ללא עוגן לוגי, או פיתולים שאינם מתחברים בצורה אורגנית."},{"topic":"קצב, אינטנסיביות ואפס שומן מיותר","impact":"⬆️ מקפיץ ל-9.0 (מעולה)","doText":"קצב הדוק וקולנועי, דחף עלילתי בלתי מתפשר, סצנות מורטות עצבים בלי שום שומן או מריחת זמן (Whiplash 9.0, No Country for Old Men 9.0, Edge of Tomorrow 9.0).","dontText":"סרטים אטיים מדי, מלנכוליה מופרזת, אווירה שנשענת על שתיקות מעיקות או קצב קאמרי מנומנם וקריר (Ex Machina 7.5, Arrival 8.0)."},{"topic":"מד\"ב חכם, מכניקת זמן וסרטי וילנב","impact":"⬆️ מקפיץ ל-8.5–9.0","doText":"מד\"ב קונספטואלי חכם, לולאות זמן מהודקות (Edge of Tomorrow), סקייל ויזואלי אפי ובניית עולם קולנועית עילית (Dune 2, Blade Runner 2049 של דני וילנב).","dontText":"מד\"ב קאמרי קר ומנוכר (Ex Machina), או מסע בזמן מבולגן עם פרדוקסים לא פתורים."},{"topic":"ריאליזם, עשייה מתודית וסגנון צילום","impact":"⬆️ מקפיץ ל-8.5–9.0","doText":"ריאליזם קשוח ומחוספס, תחקיר מדויק ומתודי ללא מלודרמה (Spotlight 8.5), בימוי נקי ואלגנטי עם שוטים רחבים וצילום מופתי.","dontText":"צילום מוקומנטרי רועש ומחוספס, מצלמת כתף תזזיתית וחוסר אלגנטיות ויזואלית (District 9 6.0), או סנטימנטליות מלאכותית."}]}}};
+
+    const STORAGE_KEYS = {
+      API_URL: 'ml_pwa_api_url',
+      API_SECRET: 'ml_pwa_api_secret',
+      THEME: 'ml_pwa_theme',
+      CACHE: 'ml_pwa_cached_data'
+    };
+
+    const TAB_TO_SHEET = {
+      series: 'סדרות',
+      books: 'ספרים',
+      movies: 'סרטים'
+    };
+
+    const state = {
+      activeTab: 'dashboard',
+      data: cloneData(SEED_DATA),
+      mode: 'snapshot', // 'live' | 'snapshot'
+      tmdbConfigured: false,
+      apiUrl: '',
+      apiSecret: '',
+      search: '',
+      dashCategory: 'all',
+      completedCategory: 'all', // all | series | books | movies
+      seriesPlatform: 'all',
+      booksFilter: 'all',
+      moviesPlatform: 'all',
+      sortBy: 'match_desc',
+      syncing: false,
+      pendingRating: null, // { sheetName, row, title, value }
+      lastSynced: SEED_DATA.updatedAt
+    };
+
+    function cloneData(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function safeStorageGet(k, fallback = '') {
+      try { return localStorage.getItem(k) || fallback; } catch (_) { return fallback; }
+    }
+    function safeStorageSet(k, v) {
+      try { localStorage.setItem(k, v); } catch (_) {}
+    }
+    function safeStorageRemove(k) {
+      try { localStorage.removeItem(k); } catch (_) {}
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function normalizeTitle(str) {
+      return String(str || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    }
+
+    function tierFromRating(r) {
+      const n = Number(r);
+      if (isNaN(n)) return '';
+      if (n >= 10) return '🏆 Tier S (מופת)';
+      if (n >= 9.5) return '💎 Tier A+ (עילית)';
+      if (n >= 9.0) return '⭐ Tier A (מעולה)';
+      if (n >= 8.5) return '🔷 Tier B+ (טוב מאוד)';
+      if (n >= 8.0) return '🔹 Tier B (טוב)';
+      if (n >= 7.0) return '🔸 Tier B- (חביב)';
+      return '🔻 Tier C (בינוני / אכזבה)';
+    }
+
+    function showToast(msg, type = 'info') {
+      const wrap = document.getElementById('toastContainer');
+      const colors = {
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        error: 'bg-rose-600 text-white border-rose-500',
+        warn: 'bg-amber-500 text-slate-950 border-amber-400',
+        info: 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 border-slate-700 dark:border-slate-300'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto rounded-2xl border px-4 py-3 text-xs sm:text-sm font-semibold shadow-xl transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3400);
+    }
+
+    function getThemeFromStorage() {
+      const saved = safeStorageGet(STORAGE_KEYS.THEME, 'dark');
+      if (saved === 'light') document.documentElement.classList.remove('dark');
+      else document.documentElement.classList.add('dark');
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      safeStorageSet(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
+    }
+
+    function getItems(sheetName) {
+      return (state.data.tabs && state.data.tabs[sheetName] && state.data.tabs[sheetName].items) || [];
+    }
+
+    function getCompletedCount() {
+      return getItems('סדרות').filter(i => i.watched).length +
+        getItems('ספרים').filter(i => i.watched).length +
+        getItems('סרטים').filter(i => i.watched).length;
+    }
+
+    function updateSyncUI() {
+      const dot = document.getElementById('syncDot');
+      const label = document.getElementById('syncLabel');
+      const banner = document.getElementById('demoBanner');
+      const refreshIcon = document.getElementById('refreshIcon');
+      const completedBadge = document.getElementById('completedBadgeDesktop');
+      if (completedBadge) completedBadge.textContent = String(getCompletedCount());
+
+      if (state.syncing) {
+        dot.className = 'w-2 h-2 rounded-full bg-teal-400 animate-pulse';
+        label.textContent = 'מסנכרן...';
+        refreshIcon.classList.add('animate-spin');
+      } else {
+        refreshIcon.classList.remove('animate-spin');
+        if (state.mode === 'live' && state.apiUrl) {
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+          label.textContent = 'מחובר לגיליון חי';
+          banner.classList.add('hidden');
+        } else {
+          dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+          label.textContent = 'סנאפשוט מהגיליון';
+          banner.classList.remove('hidden');
+        }
+      }
+      updateTmdbSettingsUI();
+    }
+
+    function updateTmdbSettingsUI() {
+      const badge = document.getElementById('tmdbStatusBadge');
+      const missingEl = document.getElementById('tmdbMissingCount');
+      const btn = document.getElementById('fetchTmdbBatchBtn');
+      if (!badge || !missingEl || !btn) return;
+
+      const missingSeries = getItems('סדרות').filter(i => !i.posterUrl).length;
+      const missingMovies = getItems('סרטים').filter(i => !i.posterUrl).length;
+      const totalMissing = missingSeries + missingMovies;
+      missingEl.textContent = totalMissing > 0 ? `חסרים ${totalMissing} פוסטרים (${missingSeries} סדרות, ${missingMovies} סרטים)` : 'לכל הכותרים יש פוסטר!';
+
+      if (state.mode !== 'live') {
+        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-700 dark:text-amber-300';
+        badge.textContent = 'דורש חיבור לגיליון';
+      } else if (state.tmdbConfigured) {
+        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300';
+        badge.textContent = 'TMDB מוגדר';
+      } else {
+        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-700 dark:text-rose-300';
+        badge.textContent = 'חסר TMDB_API_KEY';
+      }
+    }
+
+    function getBookFlags(item) {
+      const he = String(item.hebrewAvailability || '');
+      const aud = String(item.audibleAvailability || '');
+      const isHebrewDigital = /דיגיטלית|e-vrit|עברית\)|אפליקציית/.test(he) && !/מודפס בלבד/.test(he);
+      const isPrintOnly = /מודפס בלבד/.test(he);
+      const isAudible = /^כן|audible/i.test(aud) && !/לא זמין|אין/i.test(aud);
+      const isNotTranslated = /לא תורגם/.test(he);
+      return { isHebrewDigital, isPrintOnly, isAudible, isNotTranslated };
+    }
+
+    function matchesPlatformFilter(platformStr, key) {
+      if (key === 'all') return true;
+      const p = String(platformStr || '').toLowerCase();
+      if (key === 'netflix') return p.includes('netflix');
+      if (key === 'apple') return p.includes('apple tv');
+      if (key === 'disney') return p.includes('disney');
+      if (key === 'crave') return p.includes('crave') || p.includes('hbo');
+      if (key === 'prime') return p.includes('prime');
+      return true;
+    }
+
+    function parseGoodreadsNum(str) {
+      const m = String(str || '').match(/(\d+(?:\.\d+)?)/);
+      return m ? Number(m[1]) : -1;
+    }
+
+    function getKpis(sheetName) {
+      const items = getItems(sheetName);
+      const watched = items.filter(i => i.watched).length;
+      const active = items.filter(i => !i.watched);
+      const matched = active.filter(i => i.matchScore !== null && i.matchScore !== undefined && i.matchScore !== '');
+      const rated = items.filter(i => i.myRating !== null && i.myRating !== undefined && i.myRating !== '');
+      return {
+        total: items.length,
+        watched,
+        unwatched: active.length,
+        avgMatch: matched.length ? (matched.reduce((s, x) => s + Number(x.matchScore), 0) / matched.length).toFixed(1) : '—',
+        avgMyRating: rated.length ? (rated.reduce((s, x) => s + Number(x.myRating), 0) / rated.length).toFixed(1) : '—'
+      };
+    }
+
+    function matchScoreBadgeClass(score) {
+      const n = Number(score);
+      if (n >= 9.5) return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30';
+      if (n >= 9.0) return 'bg-teal-500/15 text-teal-700 dark:text-teal-300 border-teal-500/30';
+      if (n >= 8.5) return 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30';
+      if (n >= 7.5) return 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/30';
+      return 'bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/30';
+    }
+
+    function sortItems(list, isBook = false) {
+      const copy = [...list];
+      copy.sort((a, b) => {
+        if (state.sortBy === 'match_desc') return (Number(b.matchScore) || 0) - (Number(a.matchScore) || 0);
+        if (state.sortBy === 'rating_desc') return (Number(b.myRating) || -1) - (Number(a.myRating) || -1);
+        if (state.sortBy === 'ext_desc') {
+          if (isBook) return parseGoodreadsNum(b.goodreads) - parseGoodreadsNum(a.goodreads);
+          return (Number(b.rottenTomatoes) || -1) - (Number(a.rottenTomatoes) || -1);
+        }
+        return String(a.title || '').localeCompare(String(b.title || ''), 'en');
+      });
+      return copy;
+    }
+
+    function matchesSearch(item) {
+      const q = state.search.trim().toLowerCase();
+      if (!q) return true;
+      const haystack = [
+        item.title, item.genre, item.whyFits, item.notes, item.source,
+        item.platform, item.hebrewAvailability, item.audibleAvailability, item.englishLevel
+      ].join(' ').toLowerCase();
+      return haystack.includes(q);
+    }
+
+    async function fetchLiveData() {
+      if (!state.apiUrl) {
+        updateSyncUI();
+        return;
+      }
+      state.syncing = true;
+      updateSyncUI();
+      try {
+        const sep = state.apiUrl.includes('?') ? '&' : '?';
+        const url = state.apiSecret
+          ? `${state.apiUrl}${sep}token=${encodeURIComponent(state.apiSecret)}&_t=${Date.now()}`
+          : `${state.apiUrl}${sep}_t=${Date.now()}`;
+        const res = await fetch(url, { method: 'GET', redirect: 'follow' });
+        const json = await res.json();
+        if (!json || !json.ok) {
+          throw new Error(json && json.error ? json.error : 'תגובה לא תקינה מה-API');
+        }
+        state.data = json;
+        state.mode = 'live';
+        state.tmdbConfigured = Boolean(json.tmdbConfigured);
+        state.lastSynced = json.updatedAt || new Date().toISOString();
+        safeStorageSet(STORAGE_KEYS.CACHE, JSON.stringify(json));
+        showToast('הנתונים סונכרנו בהצלחה מהגיליון!', 'success');
+      } catch (err) {
+        showToast('שגיאה בסנכרון החי: ' + (err.message || err), 'error');
+      } finally {
+        state.syncing = false;
+        updateSyncUI();
+        render();
+      }
+    }
+
+    async function postAction(payload) {
+      if (state.mode !== 'live' || !state.apiUrl) {
+        safeStorageSet(STORAGE_KEYS.CACHE, JSON.stringify(state.data));
+        return { ok: true, localOnly: true };
+      }
+      const body = Object.assign({}, payload);
+      if (state.apiSecret) body.token = state.apiSecret;
+      const res = await fetch(state.apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(body),
+        redirect: 'follow'
+      });
+      const json = await res.json();
+      if (!json || !json.ok) {
+        throw new Error(json && json.error ? json.error : 'עדכון נכשל בגיליון');
+      }
+      return json;
+    }
+
+    // Local mirror of non-destructive calibration sync so UI reflects ratings immediately
+    function syncLocalCalibration(sheetName, title, rating) {
+      const p = state.data.tabs && state.data.tabs['פרופיל טעם וכיול'];
+      if (!p) return;
+      p.appRatedSync = p.appRatedSync || [];
+      const norm = normalizeTitle(title);
+
+      const refList = sheetName === 'סדרות' ? p.seriesRefs : sheetName === 'ספרים' ? p.bookRefs : p.movieRefs;
+      const existingRef = (refList || []).find(r => normalizeTitle(r.title) === norm);
+      if (existingRef) {
+        existingRef.rating = rating;
+        existingRef.tier = rating === null ? '' : tierFromRating(rating);
+        return;
+      }
+
+      const idx = p.appRatedSync.findIndex(r => normalizeTitle(r.title) === norm && r.category === sheetName);
+      const today = new Date().toISOString().slice(0, 10);
+      if (idx >= 0) {
+        if (rating === null) p.appRatedSync.splice(idx, 1);
+        else {
+          p.appRatedSync[idx].rating = rating;
+          p.appRatedSync[idx].tier = tierFromRating(rating);
+          p.appRatedSync[idx].updatedAt = today;
+        }
+      } else if (rating !== null) {
+        p.appRatedSync.push({
+          index: p.appRatedSync.length + 1,
+          title,
+          category: sheetName,
+          rating,
+          tier: tierFromRating(rating),
+          updatedAt: today
+        });
+      }
+    }
+
+    async function toggleWatched(sheetName, rowNum) {
+      const items = getItems(sheetName);
+      const item = items.find(i => Number(i.row) === Number(rowNum));
+      if (!item) return;
+
+      const prev = item.watched;
+      const next = !prev;
+      item.watched = next; // Optimistic UI
+      updateSyncUI();
+      render();
+
+      try {
+        const res = await postAction({ action: 'toggleWatched', tab: sheetName, row: item.row, watched: next });
+        if (next) {
+          // Immediately prompt for quick rating when marking watched/read!
+          openRateModal(sheetName, item);
+          const msg = res.localOnly ? `הועבר ל„נצפו / נקראו” (מקומי)` : `הועבר ל„נצפו / נקראו” ונשמר בגיליון`;
+          showToast(msg, 'success');
+        } else {
+          const msg = res.localOnly ? `הוחזר לרשימה הפעילה (מקומי)` : `הוחזר לרשימה הפעילה בגיליון`;
+          showToast(msg, 'info');
+        }
+      } catch (err) {
+        item.watched = prev; // Rollback on failure
+        updateSyncUI();
+        render();
+        showToast('שגיאה בשמירת הסטטוס (בוטל): ' + err.message, 'error');
+      }
+    }
+
+    async function updateRating(sheetName, rowNum, newVal) {
+      const items = getItems(sheetName);
+      const item = items.find(i => Number(i.row) === Number(rowNum));
+      if (!item) return;
+
+      const prev = item.myRating;
+      const parsed = newVal === '' ? null : Number(newVal);
+      if (parsed !== null && (isNaN(parsed) || parsed < 1 || parsed > 10)) {
+        showToast('הדירוג חייב להיות בין 1 ל-10', 'warn');
+        render();
+        return;
+      }
+
+      item.myRating = parsed;
+      syncLocalCalibration(sheetName, item.title, parsed);
+      render();
+
+      try {
+        const res = await postAction({ action: 'updateRating', tab: sheetName, row: item.row, rating: parsed === null ? '' : parsed });
+        const label = parsed === null ? 'נוקה' : `${parsed}/10`;
+        showToast(res.localOnly ? `הדירוג עודכן מקומית (${label})` : `נשמר בגיליון וסונכרן לכיול (${label})`, 'success');
+      } catch (err) {
+        item.myRating = prev;
+        syncLocalCalibration(sheetName, item.title, prev);
+        render();
+        showToast('שגיאה בשמירת הדירוג (בוטל): ' + err.message, 'error');
+      }
+    }
+
+    // Quick Auto-Rating Modal logic
+    function openRateModal(sheetName, item) {
+      const defaultVal = item.myRating !== null && item.myRating !== undefined ? Number(item.myRating) : 8.5;
+      state.pendingRating = { sheetName, row: item.row, title: item.title, value: defaultVal };
+      document.getElementById('rateModalTitle').textContent = item.title;
+      document.getElementById('rateSlider').value = String(defaultVal);
+      document.getElementById('rateSelectedDisplay').textContent = Number.isInteger(defaultVal) ? String(defaultVal) : defaultVal.toFixed(1);
+      renderRateButtons();
+      openModal('rateModal');
+    }
+
+    function renderRateButtons() {
+      const wrap = document.getElementById('rateQuickButtons');
+      const cur = state.pendingRating ? state.pendingRating.value : 8.5;
+      const btns = [];
+      for (let i = 1; i <= 10; i++) {
+        const active = Math.abs(cur - i) < 0.01;
+        btns.push(`
+          <button type="button" data-quick-rate="${i}" class="py-2 rounded-xl border text-sm font-extrabold transition active:scale-95 ${
+            active
+              ? 'bg-teal-600 text-white border-teal-600 shadow-sm'
+              : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-teal-500'
+          }">${i}</button>
+        `);
+      }
+      wrap.innerHTML = btns.join('');
+      wrap.querySelectorAll('[data-quick-rate]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = Number(btn.dataset.quickRate);
+          state.pendingRating.value = val;
+          document.getElementById('rateSlider').value = String(val);
+          document.getElementById('rateSelectedDisplay').textContent = String(val);
+          renderRateButtons();
+        });
+      });
+    }
+
+    // TMDB lazy batch enrichment
+    async function runTmdbBatch() {
+      const logEl = document.getElementById('tmdbLog');
+      const btn = document.getElementById('fetchTmdbBatchBtn');
+      logEl.classList.remove('hidden');
+
+      if (state.mode !== 'live' || !state.apiUrl) {
+        logEl.textContent = 'יש לחבר תחילה את כתובת ה-Web App של Apps Script בהגדרות.';
+        return;
+      }
+
+      const missingSeries = getItems('סדרות').filter(i => !i.posterUrl).length;
+      const targetTab = missingSeries > 0 ? 'סדרות' : 'סרטים';
+      btn.disabled = true;
+      btn.textContent = 'שולף...';
+      logEl.textContent = `שולף עד 5 פוסטרים חסרים עבור "${targetTab}" מ-TMDB...`;
+
+      try {
+        const res = await postAction({ action: 'enrichBatch', tab: targetTab, limit: 5 });
+        const updated = res.updated || [];
+        let foundCount = 0;
+        updated.forEach(u => {
+          if (u.posterUrl) {
+            const it = getItems(targetTab).find(x => Number(x.row) === Number(u.row));
+            if (it) it.posterUrl = u.posterUrl;
+            foundCount++;
+          }
+        });
+        safeStorageSet(STORAGE_KEYS.CACHE, JSON.stringify(state.data));
+        state.tmdbConfigured = true;
+        updateTmdbSettingsUI();
+        render();
+        logEl.textContent = `נשמרו ${foundCount} פוסטרים חדשים בגיליון "${targetTab}". נותרו עוד ${res.remaining || 0} חסרים בלשונית זו.`;
+        showToast(`נשלפו ${foundCount} פוסטרים מ-TMDB!`, 'success');
+      } catch (err) {
+        const msg = String(err.message || err);
+        if (msg.includes('TMDB_API_KEY_NOT_CONFIGURED')) {
+          state.tmdbConfigured = false;
+          updateTmdbSettingsUI();
+          logEl.textContent = 'לא נמצא TMDB_API_KEY ב-Apps Script. הוסף אותו תחת Project Settings → Script Properties ופרוס גרסה חדשה.';
+        } else {
+          logEl.textContent = 'שגיאה בשליפה מ-TMDB: ' + msg;
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'שלוף פוסטרים מ-TMDB';
+      }
+    }
+
+    function renderFilterBar(tabType) {
+      return `
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <div class="relative flex-1">
+            <svg class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="searchInput" type="search" value="${escapeHtml(state.search)}" placeholder="חיפוש לפי שם, ז'אנר, פלטפורמה או הערה..."
+              class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 pr-9 pl-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <select id="sortBySelect" class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500">
+            <option value="match_desc" ${state.sortBy === 'match_desc' ? 'selected' : ''}>מיון: התאמה (גבוה→נמוך)</option>
+            <option value="rating_desc" ${state.sortBy === 'rating_desc' ? 'selected' : ''}>מיון: הדירוג שלי</option>
+            <option value="ext_desc" ${state.sortBy === 'ext_desc' ? 'selected' : ''}>${tabType === 'books' ? 'מיון: Goodreads' : 'מיון: Rotten Tomatoes'}</option>
+            <option value="title_asc" ${state.sortBy === 'title_asc' ? 'selected' : ''}>מיון: שם (A–Z)</option>
+          </select>
+        </div>
+      `;
+    }
+
+    function renderRatingSelect(sheetName, item) {
+      const val = item.myRating === null || item.myRating === undefined ? '' : String(Number(item.myRating));
+      const opts = ['<option value="">—</option>'];
+      for (let r = 10; r >= 1; r -= 0.5) {
+        const s = Number.isInteger(r) ? String(r) : r.toFixed(1);
+        opts.push(`<option value="${s}" ${val === s ? 'selected' : ''}>${s}</option>`);
+      }
+      return `
+        <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400">
+          <span>הדירוג שלי:</span>
+          <select data-action="rate" data-sheet="${escapeHtml(sheetName)}" data-row="${item.row}"
+            class="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2 py-1 text-xs font-bold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500">
+            ${opts.join('')}
+          </select>
+        </label>
+      `;
+    }
+
+    function renderThumb(item, sheetName) {
+      const isBook = sheetName === 'ספרים';
+      if (!isBook && item.posterUrl && item.posterUrl.startsWith('http')) {
+        return `
+          <div class="w-16 sm:w-20 aspect-[2/3] rounded-xl overflow-hidden bg-slate-200 dark:bg-slate-800 shrink-0 shadow-sm border border-slate-200/70 dark:border-slate-700/60">
+            <img src="${escapeHtml(item.posterUrl)}" alt="${escapeHtml(item.title)}" loading="lazy"
+              class="w-full h-full object-cover" onerror="this.parentElement.style.display='none'" />
+          </div>
+        `;
+      }
+      const initial = escapeHtml((item.title || '?').trim().charAt(0).toUpperCase());
+      if (isBook) {
+        return `
+          <div class="w-14 sm:w-16 aspect-[2/3] rounded-xl shrink-0 bg-gradient-to-br from-amber-600/90 to-slate-900 text-amber-50 flex flex-col items-center justify-between p-2 shadow-sm border border-amber-500/30 select-none">
+            <span class="w-full h-1 rounded-full bg-amber-300/60"></span>
+            <span class="text-lg font-extrabold tracking-tight">${initial}</span>
+            <span class="text-[9px] font-bold opacity-80">BOOK</span>
+          </div>
+        `;
+      }
+      const grad = sheetName === 'סרטים' ? 'from-sky-700 to-slate-900' : 'from-teal-700 to-slate-900';
+      const lbl = sheetName === 'סרטים' ? 'FILM' : 'TV';
+      return `
+        <div class="w-14 sm:w-16 aspect-[2/3] rounded-xl shrink-0 bg-gradient-to-br ${grad} text-white flex flex-col items-center justify-between p-2 shadow-sm border border-white/10 select-none">
+          <span class="w-full h-0.5 rounded-full bg-white/30"></span>
+          <span class="text-lg font-extrabold">${initial}</span>
+          <span class="text-[9px] font-bold tracking-wider opacity-75">${lbl}</span>
+        </div>
+      `;
+    }
+
+    function renderMediaCard(item, sheetName, categoryLabel = '', isCompletedView = false) {
+      const isBook = sheetName === 'ספרים';
+      const btnText = isCompletedView
+        ? 'החזר לרשימה'
+        : (isBook ? 'סמן כנקרא' : 'סמן כנצפה');
+      const flags = isBook ? getBookFlags(item) : null;
+
+      let availabilityBadges = '';
+      if (isBook) {
+        const badges = [];
+        if (flags.isHebrewDigital) badges.push('<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">עברית דיגיטלית (e-vrit)</span>');
+        if (flags.isPrintOnly) badges.push('<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/50">מודפס בלבד</span>');
+        if (flags.isNotTranslated) badges.push('<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-500/15 text-slate-600 dark:text-slate-300 border border-slate-500/25">אנגלית בלבד</span>');
+        if (flags.isAudible) badges.push('<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-orange-500/15 text-orange-700 dark:text-orange-300 border border-orange-500/30">Audible.ca</span>');
+        availabilityBadges = badges.join('');
+      } else if (item.platform) {
+        availabilityBadges = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700">${escapeHtml(item.platform)}</span>`;
+      }
+
+      const extBadge = isBook
+        ? (item.goodreads ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/25">Goodreads: ${escapeHtml(item.goodreads)}</span>` : '')
+        : (item.rottenTomatoes !== null && item.rottenTomatoes !== undefined ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/25">RT ${item.rottenTomatoes}%</span>` : '');
+
+      const matchBadge = item.matchScore !== null && item.matchScore !== undefined
+        ? `<span class="inline-flex items-center px-2 py-0.5 rounded-lg border text-[11px] font-extrabold ${matchScoreBadgeClass(item.matchScore)}">התאמה ${Number(item.matchScore).toFixed(1)}</span>`
+        : '';
+
+      const catTag = categoryLabel
+        ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-teal-500/10 text-teal-700 dark:text-teal-300 border border-teal-500/25">${escapeHtml(categoryLabel)}</span>`
+        : '';
+
+      return `
+        <article class="card-enter rounded-2xl border ${isCompletedView ? 'border-emerald-500/30 bg-emerald-50/35 dark:bg-emerald-950/15' : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90'} p-4 shadow-sm hover:shadow-md transition-all flex flex-col gap-3">
+          <div class="flex items-start gap-3">
+            ${renderThumb(item, sheetName)}
+            <div class="min-w-0 flex-1 space-y-1.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${catTag}
+                ${matchBadge}
+                ${extBadge}
+              </div>
+              <h3 class="text-sm sm:text-base font-extrabold leading-snug tracking-tight">${escapeHtml(item.title)}</h3>
+              <p class="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400">${escapeHtml(item.genre)}</p>
+              <div class="flex flex-wrap gap-1 pt-0.5">${availabilityBadges}</div>
+            </div>
+          </div>
+
+          ${isBook && item.englishLevel ? `
+            <div class="text-xs rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60 px-3 py-2 text-slate-600 dark:text-slate-300">
+              <span class="font-bold text-slate-800 dark:text-slate-100">רמת אנגלית:</span> ${escapeHtml(item.englishLevel)}
+            </div>
+          ` : ''}
+
+          ${isBook && item.hebrewAvailability ? `
+            <div class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              <span class="font-bold text-slate-800 dark:text-slate-100">עברית / אפליקציות:</span> ${escapeHtml(item.hebrewAvailability)}
+            </div>
+          ` : ''}
+
+          ${isBook && item.audibleAvailability ? `
+            <div class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              <span class="font-bold text-slate-800 dark:text-slate-100">Audible:</span> ${escapeHtml(item.audibleAvailability)}
+            </div>
+          ` : ''}
+
+          ${item.whyFits ? `
+            <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+              <span class="font-bold text-teal-700 dark:text-teal-400">למה זה מתאים לי:</span> ${escapeHtml(item.whyFits)}
+            </p>
+          ` : ''}
+
+          ${item.notes ? `
+            <p class="text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50 rounded-xl px-3 py-2 leading-relaxed">
+              <span class="font-bold">הערה:</span> ${escapeHtml(item.notes)}
+            </p>
+          ` : ''}
+
+          <div class="mt-auto pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            ${renderRatingSelect(sheetName, item)}
+            <button data-action="toggle" data-sheet="${escapeHtml(sheetName)}" data-row="${item.row}" type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition active:scale-95 ${isCompletedView
+                ? 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700 hover:border-amber-500'
+                : 'bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-500'}">
+              <span>${isCompletedView ? '↺' : '✓'}</span>
+              <span>${btnText}</span>
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderDashboard() {
+      const sKpi = getKpis('סדרות');
+      const bKpi = getKpis('ספרים');
+      const mKpi = getKpis('סרטים');
+      const totalItems = sKpi.total + bKpi.total + mKpi.total;
+      const totalWatched = sKpi.watched + bKpi.watched + mKpi.watched;
+
+      // Active recommendations only (A = FALSE)
+      const combined = [];
+      if (state.dashCategory === 'all' || state.dashCategory === 'series') {
+        getItems('סדרות').filter(i => !i.watched).forEach(i => combined.push({ item: i, sheet: 'סדרות', label: 'סדרה' }));
+      }
+      if (state.dashCategory === 'all' || state.dashCategory === 'books') {
+        getItems('ספרים').filter(i => !i.watched).forEach(i => combined.push({ item: i, sheet: 'ספרים', label: 'ספר' }));
+      }
+      if (state.dashCategory === 'all' || state.dashCategory === 'movies') {
+        getItems('סרטים').filter(i => !i.watched).forEach(i => combined.push({ item: i, sheet: 'סרטים', label: 'סרט' }));
+      }
+
+      const filtered = combined.filter(x => matchesSearch(x.item));
+      filtered.sort((a, b) => (Number(b.item.matchScore) || 0) - (Number(a.item.matchScore) || 0));
+      const topList = state.search.trim() ? filtered : filtered.slice(0, 9);
+
+      const chipCls = (active) => active
+        ? 'bg-teal-600 text-white border-teal-600'
+        : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-teal-500';
+
+      return `
+        <div class="space-y-6">
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <button data-jump="completed" class="text-right rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-emerald-500/60 p-4 shadow-sm transition">
+              <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">פעילים / הושלמו</p>
+              <p class="text-2xl sm:text-3xl font-extrabold mt-1">${totalItems - totalWatched}</p>
+              <p class="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold mt-1">${totalWatched} ב„נצפו / נקראו” ←</p>
+            </button>
+            <button data-jump="series" class="text-right rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-teal-500/60 p-4 shadow-sm transition">
+              <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">סדרות פעילות</p>
+              <p class="text-2xl sm:text-3xl font-extrabold mt-1 text-teal-600 dark:text-teal-400">${sKpi.unwatched}</p>
+              <p class="text-[11px] text-slate-400 mt-1">${sKpi.watched} נצפו • התאמה ממוצעת ${sKpi.avgMatch}</p>
+            </button>
+            <button data-jump="books" class="text-right rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-teal-500/60 p-4 shadow-sm transition">
+              <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">ספרים פעילים</p>
+              <p class="text-2xl sm:text-3xl font-extrabold mt-1 text-amber-600 dark:text-amber-400">${bKpi.unwatched}</p>
+              <p class="text-[11px] text-slate-400 mt-1">${bKpi.watched} נקראו • התאמה ממוצעת ${bKpi.avgMatch}</p>
+            </button>
+            <button data-jump="movies" class="text-right rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-teal-500/60 p-4 shadow-sm transition">
+              <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">סרטים פעילים</p>
+              <p class="text-2xl sm:text-3xl font-extrabold mt-1 text-sky-600 dark:text-sky-400">${mKpi.unwatched}</p>
+              <p class="text-[11px] text-slate-400 mt-1">${mKpi.watched} נצפו • התאמה ממוצעת ${mKpi.avgMatch}</p>
+            </button>
+          </div>
+
+          <div class="space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="text-lg sm:text-xl font-extrabold">${state.search.trim() ? 'תוצאות חיפוש ברשימה הפעילה' : 'ההתאמות הגבוהות ביותר שעוד לא ראית / קראת'}</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">מוצגים ${topList.length} כותרים מתוך ${filtered.length} פעילים</p>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button data-dash-cat="all" class="px-3 py-1.5 rounded-xl border text-xs font-bold transition ${chipCls(state.dashCategory === 'all')}">הכל</button>
+                <button data-dash-cat="series" class="px-3 py-1.5 rounded-xl border text-xs font-bold transition ${chipCls(state.dashCategory === 'series')}">סדרות</button>
+                <button data-dash-cat="books" class="px-3 py-1.5 rounded-xl border text-xs font-bold transition ${chipCls(state.dashCategory === 'books')}">ספרים</button>
+                <button data-dash-cat="movies" class="px-3 py-1.5 rounded-xl border text-xs font-bold transition ${chipCls(state.dashCategory === 'movies')}">סרטים</button>
+              </div>
+            </div>
+            <div class="relative">
+              <svg class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input id="searchInput" type="search" value="${escapeHtml(state.search)}" placeholder="חיפוש מהיר בסדרות, הספרים והסרטים הפעילים..."
+                class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 pr-9 pl-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+          </div>
+
+          ${topList.length ? `
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+              ${topList.map(x => renderMediaCard(x.item, x.sheet, x.label, false)).join('')}
+            </div>
+          ` : `
+            <div class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-10 text-center text-slate-500">
+              לא נמצאו כותרים פעילים התואמים לחיפוש הנוכחי.
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderSeries() {
+      const sheetName = 'סדרות';
+      const kpi = getKpis(sheetName);
+      let items = getItems(sheetName).filter(it => !it.watched && matchesSearch(it) && matchesPlatformFilter(it.platform, state.seriesPlatform));
+      items = sortItems(items, false);
+
+      const platforms = [
+        ['all', 'כל הפלטפורמות'],
+        ['netflix', 'Netflix Canada'],
+        ['apple', 'Apple TV+'],
+        ['disney', 'Disney+ Canada'],
+        ['crave', 'Crave / HBO'],
+        ['prime', 'Prime Video']
+      ];
+
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold">סדרות ללוח הצפייה</h2>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">פעילות: ${kpi.unwatched} • נצפו (בלשונית „נצפו / נקראו”): ${kpi.watched} • ממוצע התאמה ${kpi.avgMatch}</p>
+            </div>
+            <span class="text-xs font-semibold text-slate-500">מוצגות ${items.length} סדרות</span>
+          </div>
+
+          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            ${platforms.map(([k, lbl]) => `
+              <button data-series-plat="${k}" class="shrink-0 px-3 py-1.5 rounded-xl border text-xs font-bold transition ${state.seriesPlatform === k ? 'bg-teal-600 text-white border-teal-600' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-teal-500'}">${lbl}</button>
+            `).join('')}
+          </div>
+
+          ${renderFilterBar('series')}
+
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            ${items.length ? items.map(it => renderMediaCard(it, sheetName)).join('') : '<div class="col-span-full rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-10 text-center text-slate-500">אין סדרות פעילות התואמות לסינון שנבחר.</div>'}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBooks() {
+      const sheetName = 'ספרים';
+      const kpi = getKpis(sheetName);
+      let items = getItems(sheetName).filter(it => {
+        if (it.watched || !matchesSearch(it)) return false;
+        const flags = getBookFlags(it);
+        if (state.booksFilter === 'hebrew_digital' && !flags.isHebrewDigital) return false;
+        if (state.booksFilter === 'audible' && !flags.isAudible) return false;
+        if (state.booksFilter === 'print_only' && !flags.isPrintOnly) return false;
+        return true;
+      });
+      items = sortItems(items, true);
+
+      const filters = [
+        ['all', 'כל הספרים'],
+        ['hebrew_digital', 'זמין בעברית דיגיטלית'],
+        ['audible', 'זמין ב-Audible'],
+        ['print_only', 'מודפס בלבד']
+      ];
+
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold">ספרים לקריאה</h2>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">פעילים: ${kpi.unwatched} • נקראו (בלשונית „נצפו / נקראו”): ${kpi.watched} • ממוצע התאמה ${kpi.avgMatch}</p>
+            </div>
+            <span class="text-xs font-semibold text-slate-500">מוצגים ${items.length} ספרים</span>
+          </div>
+
+          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            ${filters.map(([k, lbl]) => {
+              const activeCls = k === 'print_only'
+                ? 'bg-amber-500 text-slate-950 border-amber-500'
+                : 'bg-teal-600 text-white border-teal-600';
+              return `
+                <button data-books-filter="${k}" class="shrink-0 px-3 py-1.5 rounded-xl border text-xs font-bold transition ${state.booksFilter === k ? activeCls : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-teal-500'}">${lbl}</button>
+              `;
+            }).join('')}
+          </div>
+
+          ${renderFilterBar('books')}
+
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            ${items.length ? items.map(it => renderMediaCard(it, sheetName)).join('') : '<div class="col-span-full rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-10 text-center text-slate-500">אין ספרים פעילים התואמים לסינון שנבחר.</div>'}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMovies() {
+      const sheetName = 'סרטים';
+      const kpi = getKpis(sheetName);
+      let items = getItems(sheetName).filter(it => !it.watched && matchesSearch(it) && matchesPlatformFilter(it.platform, state.moviesPlatform));
+      items = sortItems(items, false);
+
+      const platforms = [
+        ['all', 'כל הפלטפורמות'],
+        ['netflix', 'Netflix Canada'],
+        ['prime', 'Prime Video'],
+        ['crave', 'Crave'],
+        ['apple', 'Apple TV']
+      ];
+
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold">סרטים לצפייה</h2>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">פעילים: ${kpi.unwatched} • נצפו (בלשונית „נצפו / נקראו”): ${kpi.watched} • ממוצע התאמה ${kpi.avgMatch}</p>
+            </div>
+            <span class="text-xs font-semibold text-slate-500">מוצגים ${items.length} סרטים</span>
+          </div>
+
+          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            ${platforms.map(([k, lbl]) => `
+              <button data-movies-plat="${k}" class="shrink-0 px-3 py-1.5 rounded-xl border text-xs font-bold transition ${state.moviesPlatform === k ? 'bg-teal-600 text-white border-teal-600' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-teal-500'}">${lbl}</button>
+            `).join('')}
+          </div>
+
+          ${renderFilterBar('movies')}
+
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            ${items.length ? items.map(it => renderMediaCard(it, sheetName)).join('') : '<div class="col-span-full rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-10 text-center text-slate-500">אין סרטים פעילים התואמים לסינון שנבחר.</div>'}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCompleted() {
+      const done = [];
+      const pushDone = (sheet, catKey, label) => {
+        if (state.completedCategory !== 'all' && state.completedCategory !== catKey) return;
+        getItems(sheet).filter(i => i.watched && matchesSearch(i)).forEach(i => done.push({ item: i, sheet, label }));
+      };
+      pushDone('סדרות', 'series', 'סדרה');
+      pushDone('ספרים', 'books', 'ספר');
+      pushDone('סרטים', 'movies', 'סרט');
+
+      done.sort((a, b) => (Number(b.item.myRating) || -1) - (Number(a.item.myRating) || -1));
+
+      const sCnt = getItems('סדרות').filter(i => i.watched).length;
+      const bCnt = getItems('ספרים').filter(i => i.watched).length;
+      const mCnt = getItems('סרטים').filter(i => i.watched).length;
+
+      const pillCls = (active) => active
+        ? 'bg-emerald-600 text-white border-emerald-600'
+        : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-emerald-500';
+
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold">נצפו / נקראו</h2>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">כל הכותרים שהושלמו — כאן ניתן לעדכן דירוג (מסונכרן לכיול) או להחזיר לרשימה הפעילה.</p>
+            </div>
+            <span class="text-xs font-semibold text-slate-500">מוצגים ${done.length} כותרים</span>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button data-comp-cat="all" class="px-3 py-1.5 rounded-xl border text-xs font-bold transition ${pillCls(state.completedCategory === 'all')}">הכל (${sCnt + bCnt + mCnt})</button>
+            <button data-comp-cat="series" class="px-3 py-1.5 rounded-xl border text-xs font-bold transition ${pillCls(state.completedCategory === 'series')}">סדרות (${sCnt})</button>
+            <button data-comp-cat="books" class="px-3 py-1.5 rounded-xl border text-xs font-bold transition ${pillCls(state.completedCategory === 'books')}">ספרים (${bCnt})</button>
+            <button data-comp-cat="movies" class="px-3 py-1.5 rounded-xl border text-xs font-bold transition ${pillCls(state.completedCategory === 'movies')}">סרטים (${mCnt})</button>
+          </div>
+
+          <div class="relative">
+            <svg class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="searchInput" type="search" value="${escapeHtml(state.search)}" placeholder="חיפוש בכותרים שכבר ראית או קראת..."
+              class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 pr-9 pl-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+
+          ${done.length ? `
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+              ${done.map(x => renderMediaCard(x.item, x.sheet, x.label, true)).join('')}
+            </div>
+          ` : `
+            <div class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-10 text-center text-slate-500">
+              עדיין אין כותרים בקטגוריה הזו. סמן כותר כנצפה/נקרא והוא יופיע כאן אוטומטית.
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderProfile() {
+      const p = (state.data.tabs && state.data.tabs['פרופיל טעם וכיול']) || {};
+      const appSync = p.appRatedSync || [];
+
+      const avgWithExtra = (baseRefs, catName) => {
+        const vals = (baseRefs || []).map(x => Number(x.rating)).filter(n => !isNaN(n) && n > 0);
+        const extra = appSync.filter(x => x.category === catName && x.rating !== null).map(x => Number(x.rating));
+        const all = vals.concat(extra);
+        return {
+          count: all.length,
+          avg: all.length ? (all.reduce((s, x) => s + x, 0) / all.length).toFixed(2) : '—'
+        };
+      };
+
+      const sStat = avgWithExtra(p.seriesRefs, 'סדרות');
+      const bStat = avgWithExtra(p.bookRefs, 'ספרים');
+      const mStat = avgWithExtra(p.movieRefs, 'סרטים');
+
+      const renderRefTable = (title, rows, metaLabel, metaKey) => `
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-sm">
+          <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <h3 class="text-sm sm:text-base font-extrabold">${escapeHtml(title)}</h3>
+            <span class="text-xs font-bold text-slate-500">${rows.length} כותרים</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-right text-xs sm:text-sm">
+              <thead class="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400">
+                <tr>
+                  <th class="px-3 py-2.5 font-bold">#</th>
+                  <th class="px-3 py-2.5 font-bold">כותר</th>
+                  <th class="px-3 py-2.5 font-bold">${metaLabel}</th>
+                  <th class="px-3 py-2.5 font-bold">דירוג</th>
+                  <th class="px-3 py-2.5 font-bold">דרג</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                ${rows.map(r => `
+                  <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                    <td class="px-3 py-2 text-slate-400">${r.index ?? ''}</td>
+                    <td class="px-3 py-2 font-bold">${escapeHtml(r.title)}</td>
+                    <td class="px-3 py-2 text-slate-500 dark:text-slate-400">${escapeHtml(r[metaKey] || '')}</td>
+                    <td class="px-3 py-2"><span class="px-2 py-0.5 rounded-lg border text-xs font-extrabold ${matchScoreBadgeClass(r.rating)}">${r.rating ?? '—'}</span></td>
+                    <td class="px-3 py-2 whitespace-nowrap text-xs">${escapeHtml(r.tier || '')}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      return `
+        <div class="space-y-6">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold">פרופיל טעם וכיול</h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">כותרי ייחוס (Tier S / A+ / A), ממוצעים משוקללים חיים ודירוגים שסונכרנו מהאפליקציה ללא פגיעה בנוסחאות הגיליון.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm">
+              <p class="text-xs font-semibold text-slate-500">ממוצע סדרות מכוילות (${sStat.count})</p>
+              <p class="text-3xl font-extrabold text-teal-600 dark:text-teal-400 mt-1">${sStat.avg}</p>
+            </div>
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm">
+              <p class="text-xs font-semibold text-slate-500">ממוצע ספרים מכוילים (${bStat.count})</p>
+              <p class="text-3xl font-extrabold text-amber-600 dark:text-amber-400 mt-1">${bStat.avg}</p>
+            </div>
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm">
+              <p class="text-xs font-semibold text-slate-500">ממוצע סרטים מכוילים (${mStat.count})</p>
+              <p class="text-3xl font-extrabold text-sky-600 dark:text-sky-400 mt-1">${mStat.avg}</p>
+            </div>
+          </div>
+
+          ${appSync.length ? renderRefTable('כותרים שדורגו מהאפליקציה (סנכרון כיול חי)', appSync, 'קטגוריה', 'category') : ''}
+
+          ${(p.seriesRules || []).length ? `
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm space-y-3">
+              <h3 class="text-base font-extrabold">חוקי כיול מרכזיים (סדרות)</h3>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                ${p.seriesRules.map(rule => `
+                  <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-3.5 space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <h4 class="text-sm font-extrabold">${escapeHtml(rule.topic)}</h4>
+                      <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-teal-500/15 text-teal-700 dark:text-teal-300 shrink-0">${escapeHtml(rule.impact)}</span>
+                    </div>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed"><strong class="text-emerald-600 dark:text-emerald-400">מקפיץ:</strong> ${escapeHtml(rule.boost)}</p>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed"><strong class="text-rose-600 dark:text-rose-400">מוריד:</strong> ${escapeHtml(rule.drop)}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          ${renderRefTable('סדרות רפרנס מכוילות', p.seriesRefs || [], 'פלטפורמה בקנדה', 'platform')}
+          ${renderRefTable('ספרי רפרנס מכוילים', p.bookRefs || [], 'מחבר / מאפיינים', 'author')}
+          ${renderRefTable('סרטי רפרנס מכוילים', p.movieRefs || [], 'במאי / מאפיינים', 'director')}
+        </div>
+      `;
+    }
+
+    function updateNavHighlights() {
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab;
+        btn.className = `nav-tab px-2.5 py-1.5 rounded-lg text-sm font-semibold transition-all whitespace-nowrap ${
+          active
+            ? 'bg-white dark:bg-slate-800 text-teal-700 dark:text-teal-300 shadow-sm'
+            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+        }`;
+      });
+      document.querySelectorAll('.mobile-tab').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab;
+        btn.className = `mobile-tab flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-[10px] font-semibold transition ${
+          active
+            ? 'text-teal-600 dark:text-teal-400 bg-teal-500/10'
+            : 'text-slate-500 dark:text-slate-400'
+        }`;
+      });
+    }
+
+    function render() {
+      updateNavHighlights();
+      const container = document.getElementById('viewContainer');
+      const activeSearch = document.activeElement && document.activeElement.id === 'searchInput';
+      const cursorPos = activeSearch ? document.activeElement.selectionStart : null;
+
+      if (state.activeTab === 'dashboard') container.innerHTML = renderDashboard();
+      else if (state.activeTab === 'series') container.innerHTML = renderSeries();
+      else if (state.activeTab === 'books') container.innerHTML = renderBooks();
+      else if (state.activeTab === 'movies') container.innerHTML = renderMovies();
+      else if (state.activeTab === 'completed') container.innerHTML = renderCompleted();
+      else if (state.activeTab === 'profile') container.innerHTML = renderProfile();
+
+      bindViewEvents();
+
+      if (activeSearch) {
+        const inp = document.getElementById('searchInput');
+        if (inp) {
+          inp.focus();
+          try { inp.setSelectionRange(cursorPos, cursorPos); } catch (_) {}
+        }
+      }
+    }
+
+    function bindViewEvents() {
+      const searchInput = document.getElementById('searchInput');
+      if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+          state.search = e.target.value;
+          render();
+        });
+      }
+
+      const sortSel = document.getElementById('sortBySelect');
+      if (sortSel) {
+        sortSel.addEventListener('change', (e) => {
+          state.sortBy = e.target.value;
+          render();
+        });
+      }
+
+      document.querySelectorAll('[data-jump]').forEach(el => {
+        el.addEventListener('click', () => {
+          state.activeTab = el.dataset.jump;
+          state.search = '';
+          render();
+        });
+      });
+
+      document.querySelectorAll('[data-dash-cat]').forEach(el => {
+        el.addEventListener('click', () => {
+          state.dashCategory = el.dataset.dashCat;
+          render();
+        });
+      });
+
+      document.querySelectorAll('[data-comp-cat]').forEach(el => {
+        el.addEventListener('click', () => {
+          state.completedCategory = el.dataset.compCat;
+          render();
+        });
+      });
+
+      document.querySelectorAll('[data-series-plat]').forEach(el => {
+        el.addEventListener('click', () => {
+          state.seriesPlatform = el.dataset.seriesPlat;
+          render();
+        });
+      });
+
+      document.querySelectorAll('[data-books-filter]').forEach(el => {
+        el.addEventListener('click', () => {
+          state.booksFilter = el.dataset.booksFilter;
+          render();
+        });
+      });
+
+      document.querySelectorAll('[data-movies-plat]').forEach(el => {
+        el.addEventListener('click', () => {
+          state.moviesPlatform = el.dataset.moviesPlat;
+          render();
+        });
+      });
+
+      document.querySelectorAll('[data-action="toggle"]').forEach(btn => {
+        btn.addEventListener('click', () => toggleWatched(btn.dataset.sheet, btn.dataset.row));
+      });
+
+      document.querySelectorAll('[data-action="rate"]').forEach(sel => {
+        sel.addEventListener('change', () => updateRating(sel.dataset.sheet, sel.dataset.row, sel.value));
+      });
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function syncAddFormFields() {
+      const tab = document.getElementById('addTab').value;
+      const isBook = tab === 'ספרים';
+      document.getElementById('addMediaFields').classList.toggle('hidden', isBook);
+      document.getElementById('addBookFields').classList.toggle('hidden', !isBook);
+      checkAddDuplicate();
+    }
+
+    function checkAddDuplicate() {
+      const tab = document.getElementById('addTab').value;
+      const titleNorm = normalizeTitle(document.getElementById('addTitle').value);
+      const warn = document.getElementById('duplicateWarning');
+      if (!titleNorm) {
+        warn.classList.add('hidden');
+        return false;
+      }
+      const exists = getItems(tab).some(it => normalizeTitle(it.title) === titleNorm);
+      warn.classList.toggle('hidden', !exists);
+      return exists;
+    }
+
+    function runPicker() {
+      const cat = document.getElementById('pickerCategory').value;
+      const flt = document.getElementById('pickerFilter').value;
+      const len = document.getElementById('pickerLength').value;
+
+      let pool = [];
+      const pushFrom = (sheet, label, type) => {
+        getItems(sheet).forEach(item => {
+          if (item.watched) return;
+          if ((Number(item.matchScore) || 0) < 8.5) return;
+
+          if (flt === 'audible' || flt === 'hebrew_digital') {
+            if (type !== 'books') return;
+            const flags = getBookFlags(item);
+            if (flt === 'audible' && !flags.isAudible) return;
+            if (flt === 'hebrew_digital' && !flags.isHebrewDigital) return;
+          } else if (flt !== 'all') {
+            if (type === 'books') return;
+            if (!matchesPlatformFilter(item.platform, flt)) return;
+          }
+
+          if (len === 'short') {
+            const g = String(item.genre || '');
+            const isShort = type === 'movies' || g.includes('מיני-סדרה') || g.includes('נובלה');
+            if (!isShort) return;
+          } else if (len === 'long') {
+            const g = String(item.genre || '');
+            const isLong = type === 'books' || (!g.includes('מיני-סדרה') && type === 'series');
+            if (!isLong) return;
+          }
+
+          pool.push({ item, sheet, label });
+        });
+      };
+
+      if (cat === 'all' || cat === 'series') pushFrom('סדרות', 'סדרה', 'series');
+      if (cat === 'all' || cat === 'books') pushFrom('ספרים', 'ספר', 'books');
+      if (cat === 'all' || cat === 'movies') pushFrom('סרטים', 'סרט', 'movies');
+
+      document.getElementById('pickerPoolInfo').textContent = `${pool.length} מועמדים פעילים מתאימים (התאמה ≥ 8.5)`;
+
+      const resultsEl = document.getElementById('pickerResults');
+      if (!pool.length) {
+        resultsEl.innerHTML = '<div class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-8 text-center text-sm text-slate-500">אין כותרים פנויים העונים לסינון הזה. נסה להרחיב את הפילטרים.</div>';
+        return;
+      }
+
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      const picks = pool.slice(0, Math.min(3, pool.length));
+
+      resultsEl.innerHTML = picks.map(({ item, sheet, label }) => `
+        <div class="rounded-2xl border border-teal-500/30 bg-teal-500/5 p-4 flex items-start gap-3">
+          ${renderThumb(item, sheet)}
+          <div class="min-w-0 flex-1 space-y-1.5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-teal-600 text-white">${label}</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold border ${matchScoreBadgeClass(item.matchScore)}">התאמה ${Number(item.matchScore).toFixed(1)}</span>
+            </div>
+            <h3 class="text-base font-extrabold">${escapeHtml(item.title)}</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(item.genre)}</p>
+            ${item.whyFits ? `<p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${escapeHtml(item.whyFits)}</p>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function init() {
+      getThemeFromStorage();
+
+      const cfg = window.MEDIA_LIBRARY_CONFIG || {};
+      state.apiUrl = safeStorageGet(STORAGE_KEYS.API_URL, cfg.API_URL || '').trim();
+      state.apiSecret = safeStorageGet(STORAGE_KEYS.API_SECRET, cfg.API_SECRET || '').trim();
+
+      const cachedRaw = safeStorageGet(STORAGE_KEYS.CACHE, '');
+      if (cachedRaw) {
+        try {
+          const parsed = JSON.parse(cachedRaw);
+          if (parsed && parsed.tabs && parsed.tabs['סדרות']) {
+            state.data = parsed;
+            if (typeof parsed.tmdbConfigured === 'boolean') state.tmdbConfigured = parsed.tmdbConfigured;
+          }
+        } catch (_) {}
+      }
+
+      document.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.dataset.tab;
+          state.search = '';
+          render();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      document.getElementById('brandHomeBtn').addEventListener('click', () => {
+        state.activeTab = 'dashboard';
+        state.search = '';
+        render();
+      });
+
+      document.getElementById('themeToggleBtn').addEventListener('click', toggleTheme);
+      document.getElementById('refreshBtn').addEventListener('click', () => {
+        if (state.apiUrl) fetchLiveData();
+        else showToast('כדי לרענן מגוגל שיטס, הגדר כתובת Apps Script בהגדרות.', 'info');
+      });
+
+      // Rate modal events
+      document.getElementById('rateSlider').addEventListener('input', (e) => {
+        const val = Number(e.target.value);
+        if (state.pendingRating) state.pendingRating.value = val;
+        document.getElementById('rateSelectedDisplay').textContent = Number.isInteger(val) ? String(val) : val.toFixed(1);
+        renderRateButtons();
+      });
+      document.getElementById('rateSaveBtn').addEventListener('click', async () => {
+        if (!state.pendingRating) return;
+        const { sheetName, row, value } = state.pendingRating;
+        closeModal('rateModal');
+        state.pendingRating = null;
+        await updateRating(sheetName, row, value);
+      });
+      document.getElementById('rateSkipBtn').addEventListener('click', () => {
+        closeModal('rateModal');
+        state.pendingRating = null;
+      });
+      document.getElementById('rateSkipXBtn').addEventListener('click', () => {
+        closeModal('rateModal');
+        state.pendingRating = null;
+      });
+
+      document.getElementById('openPickerBtn').addEventListener('click', () => {
+        openModal('pickerModal');
+        runPicker();
+      });
+      document.getElementById('rerollPickerBtn').addEventListener('click', runPicker);
+      document.getElementById('pickerCategory').addEventListener('change', runPicker);
+      document.getElementById('pickerFilter').addEventListener('change', runPicker);
+      document.getElementById('pickerLength').addEventListener('change', runPicker);
+
+      document.getElementById('openAddBtn').addEventListener('click', () => {
+        if (TAB_TO_SHEET[state.activeTab]) {
+          document.getElementById('addTab').value = TAB_TO_SHEET[state.activeTab];
+        }
+        syncAddFormFields();
+        openModal('addModal');
+      });
+
+      const openSettings = () => {
+        document.getElementById('settingsApiUrl').value = state.apiUrl;
+        document.getElementById('settingsApiSecret').value = state.apiSecret;
+        document.getElementById('settingsStatus').classList.add('hidden');
+        document.getElementById('tmdbLog').classList.add('hidden');
+        updateTmdbSettingsUI();
+        openModal('settingsModal');
+      };
+      document.getElementById('openSettingsBtn').addEventListener('click', openSettings);
+      document.getElementById('bannerSettingsBtn').addEventListener('click', openSettings);
+      document.getElementById('fetchTmdbBatchBtn').addEventListener('click', runTmdbBatch);
+
+      document.querySelectorAll('[data-close]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.close));
+      });
+
+      document.getElementById('addTab').addEventListener('change', syncAddFormFields);
+      document.getElementById('addTitle').addEventListener('input', checkAddDuplicate);
+      document.getElementById('addForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const tab = document.getElementById('addTab').value;
+        const title = document.getElementById('addTitle').value.trim();
+        if (!title) return;
+        if (checkAddDuplicate()) {
+          showToast('לא ניתן להוסיף: הכותר כבר קיים בלשונית הזו.', 'warn');
+          return;
+        }
+
+        const isBook = tab === 'ספרים';
+        const matchRaw = document.getElementById('addMatch').value;
+        const ratingRaw = document.getElementById('addRating').value;
+        const newItem = {
+          watched: document.getElementById('addWatched').checked,
+          title,
+          genre: document.getElementById('addGenre').value.trim(),
+          matchScore: matchRaw !== '' ? Number(matchRaw) : null,
+          myRating: ratingRaw !== '' ? Number(ratingRaw) : null,
+          whyFits: document.getElementById('addWhy').value.trim(),
+          source: document.getElementById('addSource').value.trim() || 'הוספה ידנית מהאפליקציה',
+          notes: document.getElementById('addNotes').value.trim()
+        };
+
+        if (isBook) {
+          newItem.goodreads = document.getElementById('addGoodreads').value.trim();
+          newItem.englishLevel = document.getElementById('addEnglish').value.trim();
+          newItem.hebrewAvailability = document.getElementById('addHebrew').value.trim();
+          newItem.audibleAvailability = document.getElementById('addAudible').value.trim();
+        } else {
+          const rtRaw = document.getElementById('addRT').value;
+          newItem.rottenTomatoes = rtRaw !== '' ? Number(rtRaw) : null;
+          newItem.platform = document.getElementById('addPlatform').value.trim();
+          newItem.posterUrl = '';
+        }
+
+        const submitBtn = document.getElementById('addSubmitBtn');
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'שומר...';
+        try {
+          const res = await postAction({ action: 'addItem', tab, item: newItem });
+          const nextRow = res.row || (Math.max(5, ...getItems(tab).map(x => Number(x.row) || 5)) + 1);
+          newItem.row = nextRow;
+          if (res.posterUrl) newItem.posterUrl = res.posterUrl;
+          state.data.tabs[tab].items.push(newItem);
+          if (newItem.myRating !== null) syncLocalCalibration(tab, newItem.title, newItem.myRating);
+          safeStorageSet(STORAGE_KEYS.CACHE, JSON.stringify(state.data));
+          document.getElementById('addForm').reset();
+          closeModal('addModal');
+          updateSyncUI();
+          render();
+          showToast(res.localOnly ? `נוסף מקומית: ${title}` : `נוסף לגיליון "${tab}" (שורה ${nextRow})!`, 'success');
+        } catch (err) {
+          showToast('שגיאה בהוספה: ' + err.message, 'error');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'שמור כותר';
+        }
+      });
+
+      document.getElementById('saveSettingsBtn').addEventListener('click', async () => {
+        const url = document.getElementById('settingsApiUrl').value.trim();
+        const secret = document.getElementById('settingsApiSecret').value.trim();
+        const statusEl = document.getElementById('settingsStatus');
+
+        if (!url) {
+          statusEl.className = 'rounded-xl px-3 py-2 text-xs font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300';
+          statusEl.textContent = 'יש להדביק כתובת Web App תקינה (https://script.google.com/...).';
+          return;
+        }
+        state.apiUrl = url;
+        state.apiSecret = secret;
+        safeStorageSet(STORAGE_KEYS.API_URL, url);
+        safeStorageSet(STORAGE_KEYS.API_SECRET, secret);
+        statusEl.className = 'rounded-xl px-3 py-2 text-xs font-semibold bg-teal-500/15 text-teal-700 dark:text-teal-300';
+        statusEl.textContent = 'בודק חיבור ומסנכרן נתונים...';
+        await fetchLiveData();
+        if (state.mode === 'live') {
+          statusEl.className = 'rounded-xl px-3 py-2 text-xs font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300';
+          statusEl.textContent = 'מחובר! הנתונים נטענו ישירות מהגיליון שלך.';
+        } else {
+          statusEl.className = 'rounded-xl px-3 py-2 text-xs font-semibold bg-rose-500/15 text-rose-700 dark:text-rose-300';
+          statusEl.textContent = 'לא הצלחנו להתחבר. בדוק שהפריסה היא "Anyone" ושהכתובת מסתיימת ב-/exec.';
+        }
+      });
+
+      document.getElementById('resetDemoBtn').addEventListener('click', () => {
+        state.apiUrl = '';
+        state.apiSecret = '';
+        state.mode = 'snapshot';
+        state.tmdbConfigured = false;
+        state.data = cloneData(SEED_DATA);
+        safeStorageRemove(STORAGE_KEYS.API_URL);
+        safeStorageRemove(STORAGE_KEYS.API_SECRET);
+        safeStorageRemove(STORAGE_KEYS.CACHE);
+        updateSyncUI();
+        render();
+        closeModal('settingsModal');
+        showToast('חזרנו לסנאפשוט המקורי מהגיליון.', 'info');
+      });
+
+      updateSyncUI();
+      render();
+
+      if (state.apiUrl) {
+        fetchLiveData();
+      }
+
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+{
+  "name": "ספריית המלצות - סדרות, ספרים וסרטים",
+  "short_name": "הספרייה שלי",
+  "description": "מעקב אישי בעברית RTL אחר סדרות, ספרים וסרטים מסונכרן עם Google Sheets",
+  "lang": "he",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b1120",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "./icons/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
