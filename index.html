@@ -920,8 +920,24 @@
         state.tmdbConfigured = true;
         updateTmdbSettingsUI();
         render();
-        logEl.textContent = `נשמרו ${foundCount} פוסטרים חדשים בגיליון "${targetTab}". נותרו עוד ${res.remaining || 0} חסרים בלשונית זו.`;
-        showToast(`נשלפו ${foundCount} פוסטרים מ-TMDB!`, 'success');
+        const errs = res.errors || [];
+        const missingMatches = res.notFound || [];
+        if (foundCount > 0) {
+          logEl.className = 'text-[11px] rounded-xl bg-emerald-500/10 border border-emerald-500/30 px-3 py-2 text-emerald-800 dark:text-emerald-200 whitespace-pre-line';
+          let msg = `נשמרו ${foundCount} פוסטרים חדשים בגיליון "${targetTab}". נותרו עוד ${res.remaining || 0} חסרים בלשונית זו.`;
+          if (errs.length) msg += `\nשגיאות: ${errs.join(' | ')}`;
+          if (missingMatches.length) msg += `\nלא נמצאו: ${missingMatches.join(', ')}`;
+          logEl.textContent = msg;
+          showToast(`נשלפו ${foundCount} פוסטרים מ-TMDB!`, 'success');
+        } else {
+          logEl.className = 'text-[11px] rounded-xl bg-rose-500/10 border border-rose-500/30 px-3 py-2 text-rose-800 dark:text-rose-200 whitespace-pre-line';
+          let diag = `נשמרו 0 פוסטרים בגיליון "${targetTab}" (מצב מפתח: ${res.keyMode || '?'}, אורך: ${res.keyLength || '?'}). נותרו עוד ${res.remaining || 0} חסרים.`;
+          if (errs.length) diag += `\nשגיאות TMDB:\n- ${errs.slice(0, 3).join('\n- ')}`;
+          else if (missingMatches.length) diag += `\nלא נמצאו התאמות עבור: ${missingMatches.join(', ')}`;
+          else diag += `\nבדוק ש-TMDB_API_KEY תקין ושפריסת Apps Script עודכנה (Deploy → Manage deployments).`;
+          logEl.textContent = diag;
+          showToast('לא נשמרו פוסטרים — ראה פירוט שגיאה בהגדרות.', 'warn');
+        }
       } catch (err) {
         const msg = String(err.message || err);
         if (msg.includes('TMDB_API_KEY_NOT_CONFIGURED')) {
